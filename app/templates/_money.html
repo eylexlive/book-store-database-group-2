@@ -1,0 +1,3 @@
+{# A price in Turkish lira, written the same way on every page: ₺185.00
+   The sign has its own class so that it is drawn in the plain (sans) font on every computer. #}
+{% macro lira(amount) %}<span class="lira">₺</span>{{ '%.2f' % (amount or 0) }}{% endmacro %}

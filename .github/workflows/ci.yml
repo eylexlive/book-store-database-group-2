@@ -1,0 +1,45 @@
+# CI: on every push and pull request to main, build and start the project
+# with Docker Compose on a fresh GitHub machine and check that it works.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:        # "Run workflow" button on the Actions tab
+
+# The job only reads the repository.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Build, start and check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      # Same command as in the README. No .env file: the defaults are used
+      # (web app on port 8080). The db container runs 01_schema.sql and
+      # 02_seed.sql on its first start; web waits until db is healthy.
+      - name: Start the containers (docker compose up)
+        run: docker compose up -d --build
+
+      - name: Show the containers
+        run: docker compose ps
+
+      # Waits for the web app, then checks the tables, the report queries,
+      # login and roles, and the order transaction (one line per check).
+      - name: Run the checks
+        run: bash tests/ci_checks.sh
+
+      - name: Print the container logs (only when a step failed)
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop the containers
+        if: always()
+        run: docker compose down -v

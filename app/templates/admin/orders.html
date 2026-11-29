@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_money.html" import lira %}
+{% block title %}All orders{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Back office</p>
+    <h1>All orders <small class="count">{{ orders|length }}</small></h1>
+  </div>
+  <p class="note">Setting an order to "cancelled" puts its books back in stock and is final.</p>
+</div>
+<div class="table-wrap" data-part="list">
+<a id="part-list" class="part-anchor"></a>
+<table>
+  <tr><th>#</th><th>Date</th><th>Customer</th><th>Items</th><th>Shipping address</th><th class="num">Total</th><th>Status</th></tr>
+  {% for o in orders %}
+  <tr>
+    <td class="id">{{ o.order_id }}</td>
+    <td class="nowrap">{{ o.order_date.strftime('%Y-%m-%d') }} <span class="sub">{{ o.order_date.strftime('%H:%M') }}</span></td>
+    <td><strong class="nowrap">{{ o.full_name }}</strong> <span class="sub">({{ o.username }})</span></td>
+    <td>{{ o.item_list or '-' }}</td>
+    <td>{{ o.shipping_address }}</td>
+    <td class="num strong">{{ lira(o.total_amount) }}</td>
+    <td>
+      {% if o.status == 'cancelled' %}
+        <span class="badge cancelled">cancelled</span>
+      {% else %}
+      <form method="post" action="{{ url_for('admin.order_status', order_id=o.order_id) }}" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <select name="status">
+          {% for s in statuses %}
+            <option value="{{ s }}" {% if s == o.status %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="quiet small">Update</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

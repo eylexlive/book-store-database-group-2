@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Manage categories{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Back office{% if item %} / Categories{% endif %}</p>
+    <h1>Manage categories{% if not item %} <small class="count">{{ categories|length }}</small>{% endif %}</h1>
+  </div>
+</div>
+{# List page: table on the left, add form on the right. Edit page: only the form. #}
+<div class="{{ 'manage-edit' if item else 'manage' }}">
+{% if not item %}
+<div class="table-wrap" data-part="list">
+<a id="part-list" class="part-anchor"></a>
+<table>
+  <tr><th>ID</th><th>Name</th><th>Description</th><th></th></tr>
+  {% for c in categories %}
+  <tr>
+    <td class="id">{{ c.category_id }}</td>
+    <td class="nowrap"><strong>{{ c.name }}</strong></td>
+    <td>{{ c.description or '-' }}</td>
+    <td class="actions">
+      <a class="button quiet small" href="{{ url_for('admin.category_edit', category_id=c.category_id) }}">Edit</a>
+      <form method="post" action="{{ url_for('admin.category_delete', category_id=c.category_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="danger small">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% endif %}
+
+{% if item %}<a id="part-form-row" class="part-anchor"></a>{% endif %}
+<section class="panel"{% if item %} data-part="form-row"{% endif %}>
+<h2>{{ 'Edit category' if item else 'Add category' }}</h2>
+<form method="post" class="form"
+      action="{{ url_for('admin.category_edit', category_id=item.category_id) if item else url_for('admin.category_new') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Name <input name="name" maxlength="50" required value="{{ item.name if item else '' }}"></label>
+  <label>Description <input name="description" maxlength="255" value="{{ item.description if item and item.description else '' }}"></label>
+  <div class="form-actions">
+    <button type="submit">Save</button>
+    {% if item %}<a class="button quiet" href="{{ url_for('admin.categories') }}">Cancel</a>{% endif %}
+  </div>
+</form>
+</section>
+</div>
+{% endblock %}

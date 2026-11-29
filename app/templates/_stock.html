@@ -1,0 +1,36 @@
+{# Stock messages, written once and used by the book list, the book page and the admin pages.
+   LOW_STOCK: a book with this many copies or fewer counts as "low". It mirrors LOW_STOCK in admin.py
+   (the admin pages get the same number from there as low_stock_limit). #}
+{% set LOW_STOCK = 12 %}
+
+{# For customers: "25 in stock", "Only 10 left" or "Out of stock".
+   css is the class of the label: "stock" (plain text on a card) or "badge" (book page). #}
+{% macro stock_label(quantity, css='stock') %}
+  {% if quantity == 0 %}
+    <span class="{{ css }} out">Out of stock</span>
+  {% elif quantity <= LOW_STOCK %}
+    <span class="{{ css }} low">Only {{ quantity }} left</span>
+  {% else %}
+    <span class="{{ css }} in-stock">{{ quantity }} in stock</span>
+  {% endif %}
+{% endmacro %}
+
+{# For the book cards: only what a buyer must know. Plenty in stock = no message at all. #}
+{% macro stock_cue(quantity) %}
+  {% if quantity == 0 %}
+    <span class="stock-cue out">Out of stock</span>
+  {% elif quantity <= LOW_STOCK %}
+    <span class="stock-cue low">Only {{ quantity }} left</span>
+  {% endif %}
+{% endmacro %}
+
+{# For the back office: a status badge "In stock", "Low stock" or "Out of stock". #}
+{% macro stock_status(quantity, limit) %}
+  {% if quantity == 0 %}
+    <span class="badge out">Out of stock</span>
+  {% elif quantity <= limit %}
+    <span class="badge low">Low stock</span>
+  {% else %}
+    <span class="badge in-stock">In stock</span>
+  {% endif %}
+{% endmacro %}

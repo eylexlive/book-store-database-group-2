@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% from "_cover.html" import cover %}
+{% from "_stock.html" import stock_status %}
+{% from "_money.html" import lira %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Back office</p>
+    <h1>Overview</h1>
+  </div>
+  <div class="head-actions">
+    <a class="button quiet" href="{{ url_for('admin.orders') }}">All orders</a>
+    <a class="button" href="{{ url_for('admin.book_new') }}">Add book</a>
+  </div>
+</div>
+
+{# Six totals. Each card is a link to the admin page behind the number.
+   SUM() gives NULL (None) when there are no rows, so "or 0" shows a zero then. #}
+{# <a id="part-NAME" class="part-anchor"> and data-part="NAME": the cards and panels each SQL statement
+   builds (PARTS in explain.py). The anchors stand before the grid, not inside it. #}
+<a id="part-numbers-sales" class="part-anchor"></a>
+<a id="part-numbers-pending" class="part-anchor"></a>
+<a id="part-numbers-customers" class="part-anchor"></a>
+<a id="part-numbers-books" class="part-anchor"></a>
+<div class="kpis">
+  <a class="kpi lead" href="{{ url_for('admin.orders') }}" data-part="numbers-sales">
+    <span class="kpi-label">Revenue</span>
+    <span class="kpi-value">{{ lira(sales.revenue) }}</span>
+    <span class="kpi-note">cancelled orders not counted</span>
+  </a>
+  <a class="kpi" href="{{ url_for('admin.orders') }}" data-part="numbers-sales">
+    <span class="kpi-label">Orders</span>
+    <span class="kpi-value">{{ sales.orders }}</span>
+    <span class="kpi-note">not cancelled</span>
+  </a>
+  <a class="kpi {% if pending.orders %}alert{% endif %}" href="{{ url_for('admin.orders') }}" data-part="numbers-pending">
+    <span class="kpi-label">Pending</span>
+    <span class="kpi-value">{{ pending.orders }}</span>
+    <span class="kpi-note">orders to ship</span>
+  </a>
+  <a class="kpi" href="{{ url_for('admin.users') }}" data-part="numbers-customers">
+    <span class="kpi-label">Customers</span>
+    <span class="kpi-value">{{ customers.people }}</span>
+    <span class="kpi-note">registered accounts</span>
+  </a>
+  <a class="kpi" href="{{ url_for('admin.books') }}" data-part="numbers-books">
+    <span class="kpi-label">Titles</span>
+    <span class="kpi-value">{{ books.titles }}</span>
+    <span class="kpi-note">in the catalogue</span>
+  </a>
+  <a class="kpi" href="{{ url_for('admin.books') }}" data-part="numbers-books">
+    <span class="kpi-label">Copies in stock</span>
+    <span class="kpi-value">{{ books.copies or 0 }}</span>
+    <span class="kpi-note">over all titles</span>
+  </a>
+</div>
+
+{# Latest orders on the left, books that run low on the right. #}
+<a id="part-recent-orders" class="part-anchor"></a>
+<a id="part-low-stock" class="part-anchor"></a>
+<div class="dash">
+  <section class="panel" data-part="recent-orders">
+    <div class="section-head">
+      <h2>Latest orders</h2>
+      <a href="{{ url_for('admin.orders') }}">All orders</a>
+    </div>
+    <div class="scroll-x">
+    <table class="panel-table">
+      <tr><th>#</th><th>Date</th><th>Customer</th><th class="num">Total</th><th>Status</th></tr>
+      {% for o in recent_orders %}
+      <tr>
+        <td class="id">{{ o.order_id }}</td>
+        <td class="nowrap">{{ o.order_date.strftime('%Y-%m-%d') }} <span class="muted">{{ o.order_date.strftime('%H:%M') }}</span></td>
+        <td><strong>{{ o.full_name }}</strong></td>
+        <td class="num strong">{{ lira(o.total_amount) }}</td>
+        <td><span class="badge {{ o.status }}">{{ o.status }}</span></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="empty-row">No orders yet.</td></tr>
+      {% endfor %}
+    </table>
+    </div>
+  </section>
+
+  <section class="panel" data-part="low-stock">
+    <div class="section-head">
+      <h2>Low stock</h2>
+      <span class="muted">{{ low_stock_limit }} copies or fewer</span>
+    </div>
+    <ul class="rows">
+      {% for b in low_stock %}
+      <li>
+        {{ cover(b.cover_image, b.title, '', b.category_id, 'thumb') }}
+        <a class="row-title" href="{{ url_for('admin.book_edit', book_id=b.book_id) }}">{{ b.title }}</a>
+        <span class="row-number">{{ b.stock_quantity }} left</span>
+        {{ stock_status(b.stock_quantity, low_stock_limit) }}
+      </li>
+      {% else %}
+      <li class="empty-row">No book is running low.</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+
+{# Best sellers: the bar compares each book with the first (best) one. #}
+<a id="part-top-books" class="part-anchor"></a>
+<section class="panel" data-part="top-books">
+  <div class="section-head">
+    <h2>Best sellers</h2>
+    <span class="muted">copies sold, cancelled orders not counted</span>
+  </div>
+  <ol class="sellers">
+    {% for b in best_sellers %}
+    <li>
+      <span class="rank">{{ loop.index }}</span>
+      {{ cover(b.cover_image, b.title, '', b.category_id, 'thumb') }}
+      <span class="seller-text">
+        <a class="row-title" href="{{ url_for('admin.book_edit', book_id=b.book_id) }}">{{ b.title }}</a>
+        <progress value="{{ b.copies_sold }}" max="{{ best_sellers[0].copies_sold }}"></progress>
+        <span class="muted">{{ b.copies_sold }} sold</span>
+      </span>
+    </li>
+    {% else %}
+    <li class="empty-row">Nothing sold yet.</li>
+    {% endfor %}
+  </ol>
+</section>
+{% endblock %}

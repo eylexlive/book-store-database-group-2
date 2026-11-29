@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_steps.html" import stepper %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Back office</p>
+    <h1>Reports</h1>
+  </div>
+  <p class="note">The three queries of <code>db/03_queries.sql</code>, executed now on the live database.</p>
+</div>
+{# One block per query: number and title, the SQL text, then the rows it returned. #}
+{% for r in results %}
+<section class="report">
+  <h2><span class="report-label">Query</span> {{ r.title }}</h2>
+  <pre>{{ r.sql|sql_color }}</pre>
+  {# The query cut into its clauses, with sentences written for this very query (explain.py, REPORT_NOTES). #}
+  <details class="steps"><summary>Step by step</summary>{{ stepper(sql_steps(r.sql, report=loop.index), 'report-' ~ loop.index) }}</details>
+  <p class="result-count">Result: {{ r.rows|length }} row{{ '' if r.rows|length == 1 else 's' }}</p>
+  <a id="part-report-{{ loop.index }}" class="part-anchor"></a>
+  <div class="table-wrap" data-part="report-{{ loop.index }}">
+  <table class="result">
+    {# A column of numbers is right-aligned (class "num"), so the digits line up.
+       The first row tells which columns hold numbers. #}
+    <tr>{% for c in r.columns %}<th{% if r.rows and r.rows[0][c] is number %} class="num"{% endif %}>{{ c }}</th>{% endfor %}</tr>
+    {% for row in r.rows %}
+      {# numbers and dates stay on one line; only text may wrap #}
+      <tr>{% for c in r.columns %}<td{% if row[c] is number %} class="num nowrap"{% elif row[c] is not string %} class="nowrap"{% endif %}>{{ row[c] }}</td>{% endfor %}</tr>
+    {% else %}
+      <tr><td colspan="{{ r.columns|length }}">No rows.</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "_cover.html" import cover %}
+{% block title %}{{ 'Edit book' if book else 'Add book' }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Back office / Books</p>
+    <h1>{{ 'Edit book' if book else 'Add book' }}</h1>
+  </div>
+</div>
+{# The same form is used for INSERT (book is None) and UPDATE.
+   Left column: the cover. Right column: the fields in two columns, then the authors. #}
+{# <a id="part-NAME" class="part-anchor"> and data-part="NAME": what each SQL statement fills in
+   (PARTS in explain.py). form-book and form-book-authors run only when a book is edited. #}
+<a id="part-form-authors" class="part-anchor"></a>
+<a id="part-form-publishers" class="part-anchor"></a>
+<a id="part-form-categories" class="part-anchor"></a>
+{% if book %}<a id="part-form-book" class="part-anchor"></a>
+<a id="part-form-book-authors" class="part-anchor"></a>{% endif %}
+<form method="post" class="form panel book-form" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="book-form-cover"{% if book %} data-part="form-book"{% endif %}>
+    {% if book and book.cover_image %}
+      <img class="cover" src="{{ url_for('static', filename=book.cover_image) }}" alt="">
+      <p class="muted">Current cover</p>
+    {% else %}
+      <div class="cover placeholder">No cover yet</div>
+    {% endif %}
+    <label>Cover picture <small>(optional, JPG / PNG / WEBP)</small>
+      <input name="cover" type="file" accept=".jpg,.jpeg,.png,.webp">
+    </label>
+  </div>
+
+  <div class="book-form-main">
+    <div class="fields"{% if book %} data-part="form-book"{% endif %}>
+      <label class="wide">Title <input name="title" maxlength="200" required value="{{ book.title if book else '' }}"></label>
+      <label>ISBN <small>(13 digits)</small> <input name="isbn" maxlength="13" required value="{{ book.isbn if book else '' }}"></label>
+      <label>Language <input name="language" maxlength="30" required value="{{ book.language if book else 'English' }}"></label>
+      <label data-part="form-publishers">Publisher
+        <select name="publisher_id" required>
+          {% for p in publishers %}
+            <option value="{{ p.publisher_id }}" {% if book and book.publisher_id == p.publisher_id %}selected{% endif %}>{{ p.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label data-part="form-categories">Category
+        <select name="category_id" required>
+          {% for c in categories %}
+            <option value="{{ c.category_id }}" {% if book and book.category_id == c.category_id %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Publication year <input name="publication_year" type="number" value="{{ book.publication_year if book and book.publication_year else '' }}"></label>
+      <label>Page count <input name="page_count" type="number" min="1" value="{{ book.page_count if book and book.page_count else '' }}"></label>
+      <label>Price <small>(Turkish lira)</small> <input name="price" type="number" step="0.01" min="0.01" required value="{{ book.price if book else '' }}"></label>
+      <label>Stock quantity <input name="stock_quantity" type="number" min="0" required value="{{ book.stock_quantity if book else 0 }}"></label>
+    </div>
+
+    <fieldset>
+      <legend>Authors <small>(at least one)</small></legend>
+      <div class="checks" data-part="form-authors">
+        {% for a in authors %}
+          <label class="check"{% if a.author_id in chosen_author_ids %} data-part="form-book-authors"{% endif %}>
+            <input type="checkbox" name="author_ids" value="{{ a.author_id }}" {% if a.author_id in chosen_author_ids %}checked{% endif %}>
+            {{ a.first_name }} {{ a.last_name }}
+          </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <div class="form-actions">
+      <button type="submit">Save</button>
+      <a class="button quiet" href="{{ url_for('admin.books') }}">Cancel</a>
+    </div>
+  </div>
+</form>
+{% endblock %}

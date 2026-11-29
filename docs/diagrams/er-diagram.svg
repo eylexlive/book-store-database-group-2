@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1073" viewBox="0 0 960 1073" font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="960" height="1073" fill="#ffffff"/>
+<rect x="375" y="30" width="210" height="178" fill="#ffffff" stroke="#262626" stroke-width="1.6"/>
+<rect x="375.8" y="30.8" width="208.4" height="37.2" fill="#e3eaf3"/>
+<line x1="375.0" y1="68.0" x2="585.0" y2="68.0" stroke="#262626" stroke-width="1.2" stroke-linecap="butt"/>
+<text x="480.0" y="55.5" font-size="18" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1a1a1a">AUTHOR</text>
+<text x="387.0" y="87.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">author_id</text>
+<line x1="387.0" y1="90.5" x2="457.9" y2="90.5" stroke="#1a1a1a" stroke-width="1.2" stroke-linecap="butt"/>
+<text x="387.0" y="113.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">first_name</text>
+<text x="387.0" y="139.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">last_name</text>
+<text x="387.0" y="165.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">nationality</text>
+<text x="387.0" y="191.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">birth_year</text>
+<rect x="375" y="300" width="210" height="282" fill="#ffffff" stroke="#262626" stroke-width="1.6"/>
+<rect x="375.8" y="300.8" width="208.4" height="37.2" fill="#e3eaf3"/>
+<line x1="375.0" y1="338.0" x2="585.0" y2="338.0" stroke="#262626" stroke-width="1.2" stroke-linecap="butt"/>
+<text x="480.0" y="325.5" font-size="18" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1a1a1a">BOOK</text>
+<text x="387.0" y="357.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">book_id</text>
+<line x1="387.0" y1="360.5" x2="446.5" y2="360.5" stroke="#1a1a1a" stroke-width="1.2" stroke-linecap="butt"/>
+<text x="387.0" y="383.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">isbn</text>
+<text x="573.0" y="383.5" font-size="15" font-weight="bold" font-style="normal" text-anchor="end" fill="#5f5f5f">U</text>
+<text x="387.0" y="409.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">title</text>
+<text x="387.0" y="435.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">publication_year</text>
+<text x="387.0" y="461.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">price</text>
+<text x="387.0" y="487.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">stock_quantity</text>
+<text x="387.0" y="513.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">page_count</text>
+<text x="387.0" y="539.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">language</text>
+<text x="387.0" y="565.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">cover_image</text>
+<rect x="30" y="352.0" width="210" height="178" fill="#ffffff" stroke="#262626" stroke-width="1.6"/>
+<rect x="30.8" y="352.8" width="208.4" height="37.2" fill="#e3eaf3"/>
+<line x1="30.0" y1="390.0" x2="240.0" y2="390.0" stroke="#262626" stroke-width="1.2" stroke-linecap="butt"/>
+<text x="135.0" y="377.5" font-size="18" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1a1a1a">PUBLISHER</text>
+<text x="42.0" y="409.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">publisher_id</text>
+<line x1="42.0" y1="412.5" x2="133.6" y2="412.5" stroke="#1a1a1a" stroke-width="1.2" stroke-linecap="butt"/>
+<text x="42.0" y="435.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">name</text>
+<text x="228.0" y="435.5" font-size="15" font-weight="bold" font-style="normal" text-anchor="end" fill="#5f5f5f">U</text>
+<text x="42.0" y="461.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">city</text>
+<text x="42.0" y="487.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">country</text>
+<text x="42.0" y="513.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">email</text>
+<rect x="720" y="378.0" width="210" height="126" fill="#ffffff" stroke="#262626" stroke-width="1.6"/>
+<rect x="720.8" y="378.8" width="208.4" height="37.2" fill="#e3eaf3"/>
+<line x1="720.0" y1="416.0" x2="930.0" y2="416.0" stroke="#262626" stroke-width="1.2" stroke-linecap="butt"/>
+<text x="825.0" y="403.5" font-size="18" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1a1a1a">CATEGORY</text>
+<text x="732.0" y="435.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">category_id</text>
+<line x1="732.0" y1="438.5" x2="819.9" y2="438.5" stroke="#1a1a1a" stroke-width="1.2" stroke-linecap="butt"/>
+<text x="732.0" y="461.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">name</text>
+<text x="918.0" y="461.5" font-size="15" font-weight="bold" font-style="normal" text-anchor="end" fill="#5f5f5f">U</text>
+<text x="732.0" y="487.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">description</text>
+<rect x="30" y="614.0" width="210" height="178" fill="#ffffff" stroke="#262626" stroke-width="1.6"/>
+<rect x="30.8" y="614.8" width="208.4" height="37.2" fill="#e3eaf3"/>
+<line x1="30.0" y1="652.0" x2="240.0" y2="652.0" stroke="#262626" stroke-width="1.2" stroke-linecap="butt"/>
+<text x="135.0" y="639.5" font-size="18" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1a1a1a">ORDER</text>
+<text x="42.0" y="671.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">order_id</text>
+<line x1="42.0" y1="674.5" x2="104.4" y2="674.5" stroke="#1a1a1a" stroke-width="1.2" stroke-linecap="butt"/>
+<text x="42.0" y="697.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">order_date</text>
+<text x="42.0" y="723.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">status</text>
+<text x="42.0" y="749.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">shipping_address</text>
+<text x="42.0" y="775.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">total_amount</text>
+<rect x="720" y="627.0" width="210" height="152" fill="#ffffff" stroke="#262626" stroke-width="1.6"/>
+<rect x="720.8" y="627.8" width="208.4" height="37.2" fill="#e3eaf3"/>
+<line x1="720.0" y1="665.0" x2="930.0" y2="665.0" stroke="#262626" stroke-width="1.2" stroke-linecap="butt"/>
+<text x="825.0" y="652.5" font-size="18" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1a1a1a">REVIEW</text>
+<text x="732.0" y="684.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">review_id</text>
+<line x1="732.0" y1="687.5" x2="803.8" y2="687.5" stroke="#1a1a1a" stroke-width="1.2" stroke-linecap="butt"/>
+<text x="732.0" y="710.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">rating</text>
+<text x="732.0" y="736.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">comment</text>
+<text x="732.0" y="762.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">review_date</text>
+<rect x="375" y="761.0" width="210" height="282" fill="#ffffff" stroke="#262626" stroke-width="1.6"/>
+<rect x="375.8" y="761.8" width="208.4" height="37.2" fill="#e3eaf3"/>
+<line x1="375.0" y1="799.0" x2="585.0" y2="799.0" stroke="#262626" stroke-width="1.2" stroke-linecap="butt"/>
+<text x="480.0" y="786.5" font-size="18" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1a1a1a">USER_ACCOUNT</text>
+<text x="387.0" y="818.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">user_id</text>
+<line x1="387.0" y1="821.5" x2="442.7" y2="821.5" stroke="#1a1a1a" stroke-width="1.2" stroke-linecap="butt"/>
+<text x="387.0" y="844.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">username</text>
+<text x="573.0" y="844.5" font-size="15" font-weight="bold" font-style="normal" text-anchor="end" fill="#5f5f5f">U</text>
+<text x="387.0" y="870.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">password_hash</text>
+<text x="387.0" y="896.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">full_name</text>
+<text x="387.0" y="922.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">email</text>
+<text x="573.0" y="922.5" font-size="15" font-weight="bold" font-style="normal" text-anchor="end" fill="#5f5f5f">U</text>
+<text x="387.0" y="948.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">phone</text>
+<text x="387.0" y="974.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">address</text>
+<text x="387.0" y="1000.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">role</text>
+<text x="387.0" y="1026.5" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">created_at</text>
+<polyline points="240.0,441.0 375.0,441.0" fill="none" stroke="#262626" stroke-width="1.6" stroke-linejoin="miter"/>
+<line x1="249.0" y1="450.0" x2="249.0" y2="432.0" stroke="#262626" stroke-width="1.8" stroke-linecap="butt"/>
+<line x1="257.0" y1="450.0" x2="257.0" y2="432.0" stroke="#262626" stroke-width="1.8" stroke-linecap="butt"/>
+<line x1="375.0" y1="431.0" x2="358.0" y2="441.0" stroke="#262626" stroke-width="1.6" stroke-linecap="butt"/>
+<line x1="375.0" y1="451.0" x2="358.0" y2="441.0" stroke="#262626" stroke-width="1.6" stroke-linecap="butt"/>
+<circle cx="346.0" cy="441.0" r="6" fill="#ffffff" stroke="#262626" stroke-width="1.6"/>
+<polyline points="720.0,441.0 585.0,441.0" fill="none" stroke="#262626" stroke-width="1.6" stroke-linejoin="miter"/>
+<line x1="711.0" y1="432.0" x2="711.0" y2="450.0" stroke="#262626" stroke-width="1.8" stroke-linecap="butt"/>
+<line x1="703.0" y1="432.0" x2="703.0" y2="450.0" stroke="#262626" stroke-width="1.8" stroke-linecap="butt"/>
+<line x1="585.0" y1="451.0" x2="602.0" y2="441.0" stroke="#262626" stroke-width="1.6" stroke-linecap="butt"/>
+<line x1="585.0" y1="431.0" x2="602.0" y2="441.0" stroke="#262626" stroke-width="1.6" stroke-linecap="butt"/>
+<circle cx="614.0" cy="441.0" r="6" fill="#ffffff" stroke="#262626" stroke-width="1.6"/>
+<polyline points="480.0,208.0 480.0,300.0" fill="none" stroke="#262626" stroke-width="1.6" stroke-linejoin="miter"/>
+<line x1="470.0" y1="208.0" x2="480.0" y2="225.0" stroke="#262626" stroke-width="1.6" stroke-linecap="butt"/>
+<line x1="490.0" y1="208.0" x2="480.0" y2="225.0" stroke="#262626" stroke-width="1.6" stroke-linecap="butt"/>
+<line x1="471.0" y1="234.0" x2="489.0" y2="234.0" stroke="#262626" stroke-width="1.8" stroke-linecap="butt"/>
+<line x1="490.0" y1="300.0" x2="480.0" y2="283.0" stroke="#262626" stroke-width="1.6" stroke-linecap="butt"/>
+<line x1="470.0" y1="300.0" x2="480.0" y2="283.0" stroke="#262626" stroke-width="1.6" stroke-linecap="butt"/>
+<circle cx="480.0" cy="271.0" r="6" fill="#ffffff" stroke="#262626" stroke-width="1.6"/>
+<polyline points="240.0,703.0 417.0,703.0 417.0,582.0" fill="none" stroke="#262626" stroke-width="1.6" stroke-linejoin="miter"/>
+<line x1="240.0" y1="713.0" x2="257.0" y2="703.0" stroke="#262626" stroke-width="1.6" stroke-linecap="butt"/>
+<line x1="240.0" y1="693.0" x2="257.0" y2="703.0" stroke="#262626" stroke-width="1.6" stroke-linecap="butt"/>
+<circle cx="269.0" cy="703.0" r="6" fill="#ffffff" stroke="#262626" stroke-width="1.6"/>
+<line x1="407.0" y1="582.0" x2="417.0" y2="599.0" stroke="#262626" stroke-width="1.6" stroke-linecap="butt"/>
+<line x1="427.0" y1="582.0" x2="417.0" y2="599.0" stroke="#262626" stroke-width="1.6" stroke-linecap="butt"/>
+<line x1="408.0" y1="608.0" x2="426.0" y2="608.0" stroke="#262626" stroke-width="1.8" stroke-linecap="butt"/>
+<polyline points="720.0,703.0 543.0,703.0 543.0,582.0" fill="none" stroke="#262626" stroke-width="1.6" stroke-linejoin="miter"/>
+<line x1="720.0" y1="693.0" x2="703.0" y2="703.0" stroke="#262626" stroke-width="1.6" stroke-linecap="butt"/>
+<line x1="720.0" y1="713.0" x2="703.0" y2="703.0" stroke="#262626" stroke-width="1.6" stroke-linecap="butt"/>
+<circle cx="691.0" cy="703.0" r="6" fill="#ffffff" stroke="#262626" stroke-width="1.6"/>
+<line x1="534.0" y1="591.0" x2="552.0" y2="591.0" stroke="#262626" stroke-width="1.8" stroke-linecap="butt"/>
+<line x1="534.0" y1="599.0" x2="552.0" y2="599.0" stroke="#262626" stroke-width="1.8" stroke-linecap="butt"/>
+<polyline points="375.0,902.0 135.0,902.0 135.0,792.0" fill="none" stroke="#262626" stroke-width="1.6" stroke-linejoin="miter"/>
+<line x1="366.0" y1="893.0" x2="366.0" y2="911.0" stroke="#262626" stroke-width="1.8" stroke-linecap="butt"/>
+<line x1="358.0" y1="893.0" x2="358.0" y2="911.0" stroke="#262626" stroke-width="1.8" stroke-linecap="butt"/>
+<line x1="125.0" y1="792.0" x2="135.0" y2="809.0" stroke="#262626" stroke-width="1.6" stroke-linecap="butt"/>
+<line x1="145.0" y1="792.0" x2="135.0" y2="809.0" stroke="#262626" stroke-width="1.6" stroke-linecap="butt"/>
+<circle cx="135.0" cy="821.0" r="6" fill="#ffffff" stroke="#262626" stroke-width="1.6"/>
+<polyline points="585.0,902.0 825.0,902.0 825.0,779.0" fill="none" stroke="#262626" stroke-width="1.6" stroke-linejoin="miter"/>
+<line x1="594.0" y1="911.0" x2="594.0" y2="893.0" stroke="#262626" stroke-width="1.8" stroke-linecap="butt"/>
+<line x1="602.0" y1="911.0" x2="602.0" y2="893.0" stroke="#262626" stroke-width="1.8" stroke-linecap="butt"/>
+<line x1="815.0" y1="779.0" x2="825.0" y2="796.0" stroke="#262626" stroke-width="1.6" stroke-linecap="butt"/>
+<line x1="835.0" y1="779.0" x2="825.0" y2="796.0" stroke="#262626" stroke-width="1.6" stroke-linecap="butt"/>
+<circle cx="825.0" cy="808.0" r="6" fill="#ffffff" stroke="#262626" stroke-width="1.6"/>
+<text x="307.5" y="432.0" font-size="16" font-weight="normal" font-style="italic" text-anchor="middle" fill="#1a1a1a" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">publishes</text>
+<text x="652.5" y="432.0" font-size="16" font-weight="normal" font-style="italic" text-anchor="middle" fill="#1a1a1a" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">classifies</text>
+<text x="492.0" y="259.0" font-size="16" font-weight="normal" font-style="italic" text-anchor="start" fill="#1a1a1a" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">writes</text>
+<text x="332.5" y="725.0" font-size="16" font-weight="normal" font-style="italic" text-anchor="middle" fill="#1a1a1a" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">contains</text>
+<text x="627.5" y="694.0" font-size="16" font-weight="normal" font-style="italic" text-anchor="middle" fill="#1a1a1a" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">is about</text>
+<text x="265.0" y="893.0" font-size="16" font-weight="normal" font-style="italic" text-anchor="middle" fill="#1a1a1a" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">places</text>
+<text x="695.0" y="893.0" font-size="16" font-weight="normal" font-style="italic" text-anchor="middle" fill="#1a1a1a" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">writes</text>
+<rect x="273.5" y="605.0" width="118" height="64" fill="#ffffff" stroke="#262626" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="285.5" y="630.0" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">quantity</text>
+<text x="285.5" y="656.0" font-size="17" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">unit_price</text>
+<polyline points="332.5,669.0 332.5,703.0" fill="none" stroke="#262626" stroke-width="1.3" stroke-linejoin="miter" stroke-dasharray="4 3"/>
+<text x="30.0" y="45.0" font-size="16" font-weight="bold" font-style="normal" text-anchor="start" fill="#1a1a1a">Notation</text>
+<polyline points="120,66 94,66 94,94 120,94" fill="none" stroke="#262626" stroke-width="1.6"/>
+<line x1="30.0" y1="80.0" x2="94.0" y2="80.0" stroke="#262626" stroke-width="1.6" stroke-linecap="butt"/>
+<line x1="85.0" y1="71.0" x2="85.0" y2="89.0" stroke="#262626" stroke-width="1.8" stroke-linecap="butt"/>
+<line x1="77.0" y1="71.0" x2="77.0" y2="89.0" stroke="#262626" stroke-width="1.8" stroke-linecap="butt"/>
+<text x="134.0" y="85.5" font-size="16" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">exactly one</text>
+<polyline points="120,104 94,104 94,132 120,132" fill="none" stroke="#262626" stroke-width="1.6"/>
+<line x1="30.0" y1="118.0" x2="94.0" y2="118.0" stroke="#262626" stroke-width="1.6" stroke-linecap="butt"/>
+<line x1="94.0" y1="108.0" x2="77.0" y2="118.0" stroke="#262626" stroke-width="1.6" stroke-linecap="butt"/>
+<line x1="94.0" y1="128.0" x2="77.0" y2="118.0" stroke="#262626" stroke-width="1.6" stroke-linecap="butt"/>
+<line x1="68.0" y1="109.0" x2="68.0" y2="127.0" stroke="#262626" stroke-width="1.8" stroke-linecap="butt"/>
+<text x="134.0" y="123.5" font-size="16" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">one or many</text>
+<polyline points="120,142 94,142 94,170 120,170" fill="none" stroke="#262626" stroke-width="1.6"/>
+<line x1="30.0" y1="156.0" x2="94.0" y2="156.0" stroke="#262626" stroke-width="1.6" stroke-linecap="butt"/>
+<line x1="94.0" y1="146.0" x2="77.0" y2="156.0" stroke="#262626" stroke-width="1.6" stroke-linecap="butt"/>
+<line x1="94.0" y1="166.0" x2="77.0" y2="156.0" stroke="#262626" stroke-width="1.6" stroke-linecap="butt"/>
+<circle cx="65.0" cy="156.0" r="6" fill="#ffffff" stroke="#262626" stroke-width="1.6"/>
+<text x="134.0" y="161.5" font-size="16" font-weight="normal" font-style="normal" text-anchor="start" fill="#1a1a1a">zero or many</text>
+<text x="30.0" y="212.0" font-size="16" font-weight="normal" font-style="normal" text-anchor="start" fill="#5f5f5f">underlined = primary key</text>
+<text x="30.0" y="234.0" font-size="16" font-weight="normal" font-style="normal" text-anchor="start" fill="#5f5f5f">U = unique</text>
+</svg>

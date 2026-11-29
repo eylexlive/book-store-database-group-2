@@ -1,0 +1,41 @@
+{# One book as a card: cover on a grey field, then stars, title with author, publisher and price.
+   Used by the shelves and grids of the book list and by "More in this category".
+   A row without rating, author, publisher or stock columns (the related books) shows fewer lines.
+   new: True puts a small "New" tag on the corner.
+   rating_part: the part name (PARTS in explain.py) of the statement that gave the stars, if any. #}
+{% from "_cover.html" import cover %}
+{% from "_stock.html" import stock_cue %}
+{% from "_money.html" import lira %}
+{% from "_icons.html" import icon %}
+
+{% macro book_card(b, new=False, rating_part=None) %}
+  <article class="book">
+    <div class="book-media">
+      {% if new %}<span class="tag-new">New</span>{% endif %}
+      {{ cover(b.cover_image, b.title, b.authors, b.category_id, '' if b.authors else 'title-only') }}
+      {# Small label that fades in over the cover while the mouse is on the card (decoration only). #}
+      <span class="peek" aria-hidden="true">View details</span>
+    </div>
+    <div class="book-info">
+      {# Stars: the average rating rounded to a whole number, and the number of reviews. #}
+      {% if b.review_count is defined %}
+        <p class="book-rating"{% if rating_part %} data-part="{{ rating_part }}"{% endif %}>
+          {% if b.review_count %}
+            {% set full = b.avg_rating|round|int %}
+            <span class="stars" title="{{ b.avg_rating }} out of 5">{{ "★" * full }}{{ "☆" * (5 - full) }}</span> ({{ b.review_count }})
+          {% else %}
+            No reviews yet
+          {% endif %}
+        </p>
+      {% endif %}
+      {# The title is the link of the whole card (see .book-link::after in style.css). #}
+      <h3 class="book-name"><a class="book-link" href="{{ url_for('shop.book_detail', book_id=b.book_id) }}">{{ b.title }}</a>{% if b.authors %} <span class="book-authors">{{ b.authors }}</span>{% endif %}</h3>
+      {% if b.publisher %}<p class="book-meta">{{ b.publisher }}</p>{% endif %}
+      {% if b.stock_quantity is defined %}{{ stock_cue(b.stock_quantity) }}{% endif %}
+      <div class="book-buy">
+        <span class="price">{{ lira(b.price) }}</span>
+        <a class="go" href="{{ url_for('shop.book_detail', book_id=b.book_id) }}" aria-label="View">{{ icon('arrow', 18) }}</a>
+      </div>
+    </div>
+  </article>
+{% endmacro %}

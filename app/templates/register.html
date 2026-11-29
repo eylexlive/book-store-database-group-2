@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+{# Two halves: the bookshop photo with a short invitation on the left, the form on the right. #}
+<div class="auth wide">
+  <div class="auth-brand">
+    <p class="auth-line">Join the<br>shop.</p>
+    <p class="auth-note">An account lets you order books, follow your orders and write reviews.</p>
+  </div>
+  <div class="auth-form">
+    <h1>Register</h1>
+    <form method="post" class="form fields">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Username <input name="username" maxlength="50" required value="{{ request.form.username }}"></label>
+      <label>Password <input name="password" type="password" minlength="6" required> <span class="hint">At least 6 characters.</span></label>
+      <label>Full name <input name="full_name" maxlength="100" required value="{{ request.form.full_name }}"></label>
+      <label>E-mail <input name="email" type="email" maxlength="100" required value="{{ request.form.email }}"></label>
+      <label>Phone <small>optional</small> <input name="phone" maxlength="20" value="{{ request.form.phone }}"></label>
+      <label>Address <small>optional</small> <input name="address" maxlength="255" value="{{ request.form.address }}"> <span class="hint">Filled in for you when you order a book.</span></label>
+      <div class="form-actions wide"><button type="submit" class="wide">Create account</button></div>
+    </form>
+    <p class="auth-switch">Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+  </div>
+</div>
+{% endblock %}

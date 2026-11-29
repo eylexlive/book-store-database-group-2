@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% from "_cover.html" import cover %}
+{% from "_stock.html" import stock_label %}
+{% from "_money.html" import lira %}
+{% from "_card.html" import book_card %}
+{% from "_icons.html" import icon %}
+{% block title %}{{ book.title }}{% endblock %}
+{% block content %}
+{# All author names as one text, e.g. "Terry Pratchett, Neil Gaiman". #}
+{% set author_names %}{% for a in authors %}{{ a.first_name }} {{ a.last_name }}{% if not loop.last %}, {% endif %}{% else %}Unknown author{% endfor %}{% endset %}
+
+{# <a id="part-NAME" class="part-anchor"> and data-part="NAME": the elements one SQL statement builds
+   (PARTS in explain.py): "book" (the book row), "book-authors", "reviews", "review-form", "related". #}
+<a id="part-book" class="part-anchor"></a>
+<p class="crumb" data-part="book">
+  <a href="{{ url_for('shop.books') }}">Books</a> /
+  <a href="{{ url_for('shop.books', category=book.category_id) }}">{{ book.category }}</a> /
+  <strong>{{ book.title }}</strong>
+</p>
+
+{# Average rating, worked out from the review rows; shown under the title and again in the summary below. #}
+{% set review_count = reviews|length %}
+{% set average = (reviews|sum(attribute='rating') / review_count) if review_count else 0 %}
+
+{# Top of the page: cover on the left; title, author, price and the order form on the right. #}
+<article class="detail">
+  <div class="detail-cover" data-part="book">
+    {{ cover(book.cover_image, book.title, author_names, book.category_id) }}
+  </div>
+  <div class="detail-main">
+    <h1 data-part="book">{{ book.title }}</h1>
+    {# The author name is a link: it searches the shop for the other books of that author. #}
+    <a id="part-book-authors" class="part-anchor"></a>
+    <p class="by-lines">
+      <span data-part="book-authors">Author: {% for a in authors %}<a href="{{ url_for('shop.books', q=a.first_name ~ ' ' ~ a.last_name) }}">{{ a.first_name }} {{ a.last_name }}</a>{% if not loop.last %}, {% endif %}{% else %}Unknown author{% endfor %}</span>
+      <span data-part="book">Publisher: <strong>{{ book.publisher }}</strong></span>
+    </p>
+    {# The stars and the count are worked out from the review rows (statement "reviews"). #}
+    <p class="rating-line" data-part="reviews">
+      {% if review_count %}
+        <span class="stars">{{ "★" * (average|round|int) }}{{ "☆" * (5 - (average|round|int)) }}</span>
+        <a href="#reviews">{{ '%.1f' % average }} ({{ review_count }} review{{ '' if review_count == 1 else 's' }})</a>
+      {% else %}
+        <span class="stars off">☆☆☆☆☆</span> <a href="#reviews">No reviews yet</a>
+      {% endif %}
+    </p>
+
+    <p class="buyline" data-part="book">
+      <span class="price big">{{ lira(book.price) }}</span>
+      {{ stock_label(book.stock_quantity, 'badge') }}
+    </p>
+
+    <section class="order-box" id="order">
+      <h2>Order this book</h2>
+      {% if not g.user %}
+        <p class="muted">Log in to order this book or to write a review.</p>
+        <a class="button wide" href="{{ url_for('auth.login') }}">Log in to order</a>
+      {% elif book.stock_quantity == 0 %}
+        <p>Out of stock.</p>
+      {% else %}
+        <form method="post" action="{{ url_for('shop.place_order', book_id=book.book_id) }}" class="form order-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label class="qty">Quantity <input name="quantity" type="number" min="1" value="1" required></label>
+          <label>Shipping address <input name="shipping_address" maxlength="255" value="{{ g.user.address or '' }}" required></label>
+          <button type="submit" class="wide">Place order</button>
+        </form>
+      {% endif %}
+    </section>
+
+    {# Grey box with facts that are true for this book right now. #}
+    <ul class="info-box" data-part="book">
+      {% if book.stock_quantity %}
+      <li>{{ icon('check', 18) }}<span>In stock: <strong>{{ book.stock_quantity }} cop{{ 'y' if book.stock_quantity == 1 else 'ies' }}</strong></span></li>
+      {% else %}
+      <li>{{ icon('box', 18) }}<span><strong>Out of stock</strong> at the moment</span></li>
+      {% endif %}
+      <li>{{ icon('store', 18) }}<span>Sold by <strong>Book Store</strong></span></li>
+      <li>{{ icon('tag', 18) }}<span>ISBN: <strong>{{ book.isbn }}</strong></span></li>
+    </ul>
+
+    <h2 class="mini-head">Highlights</h2>
+    <dl class="facts" data-part="book">
+      <div><dt>Pages</dt><dd>{{ book.page_count or '-' }}</dd></div>
+      <div><dt>Language</dt><dd>{{ book.language }}</dd></div>
+      <div><dt>Published</dt><dd>{{ book.publication_year or '-' }}</dd></div>
+    </dl>
+  </div>
+</article>
+
+{# Two tabs without JavaScript. Both parts are always in the page; style.css shows one of them.
+   Which one is decided by the end of the address (the ":target"):
+     nothing or #details  -> Details        #reviews -> Reviews
+   The tabs themselves link to #tab-details / #tab-reviews: two empty marks that are pinned to the
+   window, so a click on a tab switches the part without moving the page.
+   A link from elsewhere (the stars under the title) uses #reviews and does scroll down to the part. #}
+<div class="tabbed">
+<span class="tab-mark" id="tab-details"></span>
+<span class="tab-mark" id="tab-reviews"></span>
+<p class="tabs">
+  <a class="tab-details" href="#tab-details">Details</a>
+  <a class="tab-reviews" href="#tab-reviews" data-part="reviews">Reviews ({{ review_count }})</a>
+</p>
+
+<section class="details" id="details">
+  <h2>About {{ book.title }}</h2>
+  {# A list of name / value pairs, drawn in two columns. #}
+  <dl class="specs" data-part="book">
+    <div><dt>Title</dt><dd>{{ book.title }}</dd></div>
+    <div data-part="book-authors"><dt>Author</dt><dd>{{ author_names }}</dd></div>
+    <div><dt>Publisher</dt><dd>{{ book.publisher }}</dd></div>
+    <div><dt>Category</dt><dd>{{ book.category }}</dd></div>
+    <div><dt>Language</dt><dd>{{ book.language }}</dd></div>
+    <div><dt>Pages</dt><dd>{{ book.page_count or '-' }}</dd></div>
+    <div><dt>Published</dt><dd>{{ book.publication_year or '-' }}</dd></div>
+    <div><dt>ISBN</dt><dd>{{ book.isbn }}</dd></div>
+  </dl>
+</section>
+
+{# Reviews on the left, the form for my own review on the right. #}
+<div class="reviews-area" id="reviews">
+  <section data-part="reviews">
+    {# Inside the Reviews panel: jumping here opens the Reviews tab (style.css: .reviews-area :target). #}
+    <a id="part-reviews" class="part-anchor"></a>
+    <h2>Reviews</h2>
+
+    {# Rating summary: the average on the left,
+       and on the right how many reviews gave 5, 4, 3, 2 and 1 stars. #}
+    {% if review_count %}
+    <div class="rating-box">
+      <div class="rating-score">
+        <span class="rating-number">{{ '%.1f' % average }}</span>
+        <span class="stars">{{ "★" * (average|round|int) }}{{ "☆" * (5 - (average|round|int)) }}</span>
+        <span class="muted">{{ review_count }} review{{ '' if review_count == 1 else 's' }}</span>
+      </div>
+      <div class="rating-bars">
+        {% for n in [5, 4, 3, 2, 1] %}
+          {% set with_n = reviews|selectattr('rating', 'equalto', n)|list|length %}
+          <div class="rating-row">
+            <span>{{ n }} <span class="stars">★</span></span>
+            {# the bar: with_n out of all reviews #}
+            <progress value="{{ with_n }}" max="{{ review_count }}"></progress>
+            <span class="num">{{ with_n }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+    {% for r in reviews %}
+      <div class="review">
+        <p class="review-head">
+          <strong>{{ r.full_name }}</strong>
+          <span class="stars" title="{{ r.rating }} out of 5">{{ "★" * r.rating }}{{ "☆" * (5 - r.rating) }}</span>
+          <span class="rating">{{ r.rating }}/5</span>
+          <small>{{ r.review_date.strftime('%Y-%m-%d') }}</small>
+        </p>
+        <p class="review-text">{{ r.comment or '' }}</p>
+        {% if g.user and r.user_id == g.user.user_id %}
+          <form method="post" action="{{ url_for('shop.delete_review', review_id=r.review_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="danger small">Delete my review</button>
+          </form>
+        {% endif %}
+      </div>
+    {% else %}
+      {# The invitation is only for someone who may write one (see can_review below). #}
+      <p class="no-reviews"><span class="stars">☆☆☆☆☆</span> No reviews yet.{% if not g.user %} Log in to write the first one.{% elif can_review %} Be the first to review this book.{% endif %}</p>
+    {% endfor %}
+  </section>
+
+  {# Right side. can_review comes from shop.py: true when this user has an order
+     (not cancelled) that contains this book. Only then the form is in the page. #}
+  {% if g.user and can_review %}
+  <section class="panel" data-part="review-form">
+    <a id="part-review-form" class="part-anchor"></a>
+    <h2>{% if my_review %}Edit your review{% else %}Write a review{% endif %}</h2>
+    <form method="post" action="{{ url_for('shop.save_review', book_id=book.book_id) }}" class="form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Rating
+        <select name="rating">
+          {% for n in [5, 4, 3, 2, 1] %}
+            <option value="{{ n }}" {% if my_review and my_review.rating == n %}selected{% endif %}>{{ n }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Comment <textarea name="comment" rows="3">{{ my_review.comment if my_review and my_review.comment else '' }}</textarea></label>
+      <button type="submit">Save review</button>
+    </form>
+  </section>
+  {% elif g.user %}
+  <section class="panel review-note" data-part="review-form">
+    <a id="part-review-form" class="part-anchor"></a>
+    <h2>Reviews come from readers</h2>
+    <p>You can review this book after you have ordered it.</p>
+    <a class="button quiet" href="#order">Order this book</a>
+  </section>
+  {% endif %}
+</div>
+</div>{# end of .tabbed #}
+
+{# Up to five other books of the same category. The row is left out when there are none. #}
+<a id="part-related" class="part-anchor"></a>
+<a id="part-related-ratings" class="part-anchor"></a>
+{% if related %}
+<section class="related" data-part="related">
+  <div class="section-head">
+    <h2>More in {{ book.category }}</h2>
+    <a class="more" href="{{ url_for('shop.books', category=book.category_id) }}">See all</a>
+  </div>
+  <div class="books">
+    {% for b in related %}{{ book_card(b, rating_part='related-ratings') }}{% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

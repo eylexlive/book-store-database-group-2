@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% from "_card.html" import book_card %}
+{% from "_cover.html" import cover %}
+{% from "_money.html" import lira %}
+{% from "_lockups.html" import lockup %}
+{% block title %}{{ 'Books' if home else 'Book list' }}{% endblock %}
+{% block content %}
+{# The sort choices: value sent in the address, text shown in the list. shop.py knows the same four values. #}
+{% set sort_names = [('title', 'Title A-Z'), ('price_low', 'Price: low to high'),
+                     ('price_high', 'Price: high to low'), ('newest', 'Newest first')] %}
+{# Kept in the links of this page: the sort (unless it is the default one) and the search text. #}
+{% set kept_sort = sort if sort != 'title' else None %}
+{% set kept_q = q or None %}
+{# The row of the open category (None when no category is chosen). #}
+{% set open_category = menu_categories|selectattr('category_id', 'equalto', category_id)|first if category_id else None %}
+
+{% if home %}
+{# ---------- Home page: banners, category band, two shelves, then every book ---------- #}
+
+{# Wide banner with the newest covers, and beside it a card for the number one best seller.
+   <a id="part-NAME" class="part-anchor"> and data-part="NAME": the elements one SQL statement builds
+   (PARTS in explain.py). An anchor stands outside its loop, so it is there even when nothing was found. #}
+<a id="part-best-sellers" class="part-anchor"></a>
+<a id="part-new-arrivals" class="part-anchor"></a>
+<div class="promo">
+  <div class="banner">
+    <div class="banner-text">
+      <p class="banner-kicker">Just arrived</p>
+      <h1>New on the shelves</h1>
+      <p data-part="book-list menu">{{ books|length }} titles in {{ menu_categories|length }} categories, from Turkish classics to database handbooks.</p>
+      <a class="button light" href="{{ url_for('shop.books', sort='newest') }}">See the new arrivals</a>
+    </div>
+    <div class="banner-covers" data-part="new-arrivals">
+      {# Each book is a small 3D object: a spine (side face), a first white page and the front cover.
+         The spine takes its colour from the cover itself: the same picture again, blurred and darkened. #}
+      {% for b in new_arrivals[:4] %}
+        <a class="b3d" href="{{ url_for('shop.book_detail', book_id=b.book_id) }}">
+          <span class="b3d-spine" aria-hidden="true">{% if b.cover_image %}<img src="{{ url_for('static', filename=b.cover_image) }}" alt="">{% endif %}</span>
+          <span class="b3d-page" aria-hidden="true"></span>
+          {{ cover(b.cover_image, b.title, b.authors, b.category_id) }}
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  {# The three most ordered books on a small podium. The ranking and the number of copies come from
+     the database (copies_sold = copies in orders that were not cancelled).
+     Each book with its step is one link; the lines under the podium tell about the book in front
+     (number 1, or the one the mouse or the keyboard is on). #}
+  {% if best_sellers %}
+  <aside class="deal" data-part="best-sellers">
+    <div class="deal-head"><h2>Best sellers</h2><span>by copies ordered</span></div>
+    <div class="podium">
+      {% for b in best_sellers[:3] %}
+      {% set sold = b.copies_sold if b.copies_sold is defined else None %}
+      <a class="rank rank{{ loop.index }}" href="{{ url_for('shop.book_detail', book_id=b.book_id) }}"
+         aria-label="Number {{ loop.index }}: {{ b.title }}{% if sold %}, {{ sold }} cop{{ 'y' if sold == 1 else 'ies' }} ordered{% endif %}">
+        <span class="b3d">
+          <span class="b3d-spine" aria-hidden="true">{% if b.cover_image %}<img src="{{ url_for('static', filename=b.cover_image) }}" alt="">{% endif %}</span>
+          <span class="b3d-page" aria-hidden="true"></span>
+          {# Number 1 keeps its described cover; 2 and 3 are named by the link itself. #}
+          {% if loop.first or not b.cover_image %}{{ cover(b.cover_image, b.title, b.authors, b.category_id) }}
+          {% else %}<img class="cover" src="{{ url_for('static', filename=b.cover_image) }}" alt="">{% endif %}
+        </span>
+        <span class="plinth" aria-hidden="true">{{ loop.index }}</span>
+      </a>
+      {% endfor %}
+      {% for b in best_sellers[:3] %}
+      {% set sold = b.copies_sold if b.copies_sold is defined else None %}
+      <p class="cap cap{{ loop.index }}">
+        <strong>{{ b.title }}</strong>
+        <span>{{ b.authors }}{% if sold %} · {{ sold }} cop{{ 'y' if sold == 1 else 'ies' }} ordered{% endif %} · {{ lira(b.price) }}</span>
+      </p>
+      {% endfor %}
+    </div>
+  </aside>
+  {% endif %}
+</div>
+
+{# The category band: every category as its own small logo (_lockups.html), flowing slowly to the left
+   in a framed strip. CSS only: the strip stops under the mouse and for the keyboard, and stands still on
+   phones and when the visitor asks for less motion. #}
+{% if menu_categories %}
+{# How often the list is repeated inside one half, so that one half is always wider than the page (1400 px).
+   One cell takes 220 px (208 px wide and 12 px to the next). #}
+{% set repeats = (1400 // (menu_categories|length * 220)) + 1 %}
+<section class="tiles">
+  <div class="section-head band-head">
+    <h2>Browse by category</h2>
+    <a class="more" href="#all-books">All books</a>
+  </div>
+  <div class="band" data-part="menu">
+    <div class="band-view">
+      <div class="band-track">
+        {# Two equal halves; the track moves left by one half and starts again, so no jump is seen.
+           Only the first list of the first half is real for keyboards and screen readers. #}
+        {% for half in range(2) %}
+        <div class="band-half" {% if half %}aria-hidden="true"{% endif %}>
+          {% for repeat in range(repeats) %}
+            {% set real = half == 0 and repeat == 0 %}
+            {% for c in menu_categories %}
+            <a class="cell" href="{{ url_for('shop.books', category=c.category_id) }}"
+               {% if real %}aria-label="{{ c.name }}, {{ c.book_count }} book{{ '' if c.book_count == 1 else 's' }}"{% else %}tabindex="-1" aria-hidden="true"{% endif %}>
+              {{ lockup(c.name) }}
+              <span class="cell-count">{{ c.book_count }} book{{ '' if c.book_count == 1 else 's' }}</span>
+            </a>
+            {% endfor %}
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# The stars of every card (shelves and list) come from one statement: add_ratings in shop.py. #}
+<a id="part-ratings" class="part-anchor"></a>
+{% if best_sellers %}
+<section class="shelf" data-part="best-sellers">
+  <div class="section-head">
+    <h2>Best sellers</h2>
+    <a class="more" href="#all-books">See all</a>
+  </div>
+  <div class="books">
+    {% for b in best_sellers %}{{ book_card(b, rating_part='ratings') }}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if new_arrivals %}
+<section class="shelf" data-part="new-arrivals">
+  <div class="section-head">
+    <h2>New arrivals</h2>
+    <a class="more" href="{{ url_for('shop.books', sort='newest') }}">See all</a>
+  </div>
+  <div class="books">
+    {% for b in new_arrivals %}{{ book_card(b, new=True, rating_part='ratings') }}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="catalogue" id="all-books">
+  <div class="section-head">
+    <h2>All books</h2>
+    <span class="muted" data-part="book-list">{{ books|length }} books listed, title A-Z</span>
+  </div>
+  <a id="part-book-list" class="part-anchor"></a>
+  <div class="books" data-part="book-list">
+    {% for b in books %}{{ book_card(b, new=(b in new_arrivals), rating_part='ratings') }}{% endfor %}
+  </div>
+</section>
+
+{% else %}
+{# ---------- Listing page: a category, a search or a sort is active ---------- #}
+<p class="crumb">
+  <a href="{{ url_for('shop.books') }}">Books</a>
+  {% if open_category %} / {% if q %}<a href="{{ url_for('shop.books', category=category_id) }}">{{ open_category.name }}</a>{% else %}<strong>{{ open_category.name }}</strong>{% endif %}{% endif %}
+  {% if q %} / <strong>Search</strong>{% elif not open_category %} / <strong>{{ 'New arrivals' if sort == 'newest' else 'All books' }}</strong>{% endif %}
+</p>
+
+<div class="listing">
+  {# Left column: the categories with their number of books. The links keep the search text and the sort. #}
+  <aside class="side">
+    <h2>All categories</h2>
+    <ul data-part="menu">
+      <li><a href="{{ url_for('shop.books', q=kept_q, sort=kept_sort) }}" {% if not category_id %}class="current"{% endif %}>All books <span>({{ menu_categories|sum(attribute='book_count') }})</span></a></li>
+      {% for c in menu_categories %}
+      <li><a href="{{ url_for('shop.books', category=c.category_id, q=kept_q, sort=kept_sort) }}" {% if c.category_id == category_id %}class="current"{% endif %}>{{ c.name }} <span>({{ c.book_count }})</span></a></li>
+      {% endfor %}
+    </ul>
+  </aside>
+
+  <div>
+    {# Heading, result count and the sort list #}
+    <div class="list-head">
+      <div>
+        <h1>{% if q %}Results for "{{ q }}"{% elif open_category %}{{ open_category.name }}{% elif sort == 'newest' %}New arrivals{% else %}All books{% endif %}</h1>
+        <p class="result-line" data-part="book-list">
+          {{ books|length }} book{{ '' if books|length == 1 else 's' }} listed{% if q and open_category %} in {{ open_category.name }}{% endif %}.
+          {% if q or category_id %}<a class="clear" href="{{ url_for('shop.books') }}">Clear</a>{% endif %}
+        </p>
+      </div>
+      <form method="get" class="sort-form">
+        {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+        {% if category_id %}<input type="hidden" name="category" value="{{ category_id }}">{% endif %}
+        <label for="sort">Sort by</label>
+        <select name="sort" id="sort">
+          {% for value, text in sort_names %}
+            <option value="{{ value }}" {% if value == sort %}selected{% endif %}>{{ text }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="quiet">Apply</button>
+      </form>
+    </div>
+
+    <a id="part-book-list" class="part-anchor"></a>
+    <a id="part-ratings" class="part-anchor"></a>
+    <div class="books" data-part="book-list">
+      {% for b in books %}{{ book_card(b, rating_part='ratings') }}
+      {% else %}
+      <div class="empty">
+        <p class="empty-title">No books found.</p>
+        <p>Try another title, author or ISBN, or <a href="{{ url_for('shop.books') }}">show all books</a>.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Error {{ error.code }}{% endblock %}
+{% block content %}
+<div class="error-page">
+  <img class="error-photo" src="{{ url_for('static', filename='img/gap.jpg') }}" alt="A shelf with one book missing">
+  <p class="error-code">{{ error.code }}</p>
+  <h1>{{ error.name }}</h1>
+  {% if error.code == 403 %}
+    <p>You do not have permission to open this page.</p>
+  {% else %}
+    <p>{{ error.description }}</p>
+  {% endif %}
+  <p><a class="button" href="{{ url_for('shop.books') }}">Back to the books</a></p>
+</div>
+{% endblock %}

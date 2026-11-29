@@ -1,0 +1,14 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+docs/course/
+# cover pictures uploaded in the admin form
+app/static/uploads/*
+!app/static/uploads/.gitkeep
+
+# editors
+.idea/
+.vscode/
+*.swp

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Browser tab icon: the open book of logo.svg in white on a navy tile,
+       so it is clear on a light and on a dark tab bar, also at 16 px. -->
+  <rect width="32" height="32" rx="7" fill="#132a5c"/>
+  <path d="M5 8.500l9.800 3.200v11.600L5 20.100zM27 8.500l-9.800 3.200v11.600l9.800-3.200z" fill="#fff"/>
+  <path d="M13.300 24.600h5.400V30L16 27.900 13.300 30z" fill="#f5b01e"/>
+</svg>

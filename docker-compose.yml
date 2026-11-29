@@ -1,0 +1,45 @@
+# Start everything with:   docker compose up
+# Reset the database with: docker compose down -v
+# All ${...} values have defaults, so no .env file is needed.
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: bookstore
+      POSTGRES_USER: bookstore
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bookstore}
+    volumes:
+      # Scripts in this folder run once, in alphabetical order, when the
+      # data volume is empty (first start, or after "docker compose down -v").
+      - ./db/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./db/02_seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      # -h 127.0.0.1: only succeeds after the init scripts have finished
+      # (during initialisation postgres does not listen on TCP yet).
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U bookstore -d bookstore"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    # The postgres port is not published to the host: only the web container
+    # needs it, and it reaches the database over the compose network as "db".
+
+  web:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://bookstore:${POSTGRES_PASSWORD:-bookstore}@db:5432/bookstore
+      SECRET_KEY: ${SECRET_KEY:-dev-secret-key-change-me}
+    ports:
+      - "${WEB_PORT:-8080}:8000"
+    volumes:
+      - uploads:/srv/app/static/uploads    # cover pictures added in the admin form
+    depends_on:
+      db:
+        condition: service_healthy    # wait until the database is ready
+    restart: unless-stopped
+
+volumes:
+  db_data:
+  uploads:

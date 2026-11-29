@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Manage publishers{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Back office{% if item %} / Publishers{% endif %}</p>
+    <h1>Manage publishers{% if not item %} <small class="count">{{ publishers|length }}</small>{% endif %}</h1>
+  </div>
+</div>
+{# List page: table on the left, add form on the right. Edit page: only the form. #}
+<div class="{{ 'manage-edit' if item else 'manage' }}">
+{% if not item %}
+<div class="table-wrap" data-part="list">
+<a id="part-list" class="part-anchor"></a>
+<table>
+  <tr><th>ID</th><th>Name</th><th>City</th><th>Country</th><th>E-mail</th><th></th></tr>
+  {% for p in publishers %}
+  <tr>
+    <td class="id">{{ p.publisher_id }}</td>
+    <td class="nowrap"><strong>{{ p.name }}</strong></td>
+    <td>{{ p.city or '-' }}</td>
+    <td>{{ p.country or '-' }}</td>
+    <td>{{ p.email or '-' }}</td>
+    <td class="actions">
+      <a class="button quiet small" href="{{ url_for('admin.publisher_edit', publisher_id=p.publisher_id) }}">Edit</a>
+      <form method="post" action="{{ url_for('admin.publisher_delete', publisher_id=p.publisher_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="danger small">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% endif %}
+
+{% if item %}<a id="part-form-row" class="part-anchor"></a>{% endif %}
+<section class="panel"{% if item %} data-part="form-row"{% endif %}>
+<h2>{{ 'Edit publisher' if item else 'Add publisher' }}</h2>
+<form method="post" class="form"
+      action="{{ url_for('admin.publisher_edit', publisher_id=item.publisher_id) if item else url_for('admin.publisher_new') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Name <input name="name" maxlength="100" required value="{{ item.name if item else '' }}"></label>
+  <label>City <input name="city" maxlength="50" value="{{ item.city if item and item.city else '' }}"></label>
+  <label>Country <input name="country" maxlength="50" value="{{ item.country if item and item.country else '' }}"></label>
+  <label>E-mail <input name="email" type="email" maxlength="100" value="{{ item.email if item and item.email else '' }}"></label>
+  <div class="form-actions">
+    <button type="submit">Save</button>
+    {% if item %}<a class="button quiet" href="{{ url_for('admin.publishers') }}">Cancel</a>{% endif %}
+  </div>
+</form>
+</section>
+</div>
+{% endblock %}

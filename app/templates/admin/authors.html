@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Manage authors{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Back office{% if item %} / Authors{% endif %}</p>
+    <h1>Manage authors{% if not item %} <small class="count">{{ authors|length }}</small>{% endif %}</h1>
+  </div>
+</div>
+{# item is None on the list page (form = add) and a row on the edit page (form = update).
+   List page: table on the left, add form on the right. Edit page: only the form. #}
+<div class="{{ 'manage-edit' if item else 'manage' }}">
+{% if not item %}
+<div class="table-wrap" data-part="list">
+<a id="part-list" class="part-anchor"></a>
+<table>
+  <tr><th>ID</th><th>First name</th><th>Last name</th><th>Nationality</th><th>Birth year</th><th class="num">Books</th><th></th></tr>
+  {% for a in authors %}
+  <tr>
+    <td class="id">{{ a.author_id }}</td>
+    <td>{{ a.first_name }}</td>
+    <td><strong>{{ a.last_name }}</strong></td>
+    <td>{{ a.nationality or '-' }}</td>
+    <td>{{ a.birth_year or '-' }}</td>
+    <td class="num">{{ a.book_count }}</td>
+    <td class="actions">
+      <a class="button quiet small" href="{{ url_for('admin.author_edit', author_id=a.author_id) }}">Edit</a>
+      <form method="post" action="{{ url_for('admin.author_delete', author_id=a.author_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="danger small">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% endif %}
+
+{% if item %}<a id="part-form-row" class="part-anchor"></a>{% endif %}
+<section class="panel"{% if item %} data-part="form-row"{% endif %}>
+<h2>{{ 'Edit author' if item else 'Add author' }}</h2>
+<form method="post" class="form"
+      action="{{ url_for('admin.author_edit', author_id=item.author_id) if item else url_for('admin.author_new') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>First name <input name="first_name" maxlength="50" required value="{{ item.first_name if item else '' }}"></label>
+  <label>Last name <input name="last_name" maxlength="50" required value="{{ item.last_name if item else '' }}"></label>
+  <label>Nationality <input name="nationality" maxlength="50" value="{{ item.nationality if item and item.nationality else '' }}"></label>
+  <label>Birth year <input name="birth_year" type="number" value="{{ item.birth_year if item and item.birth_year else '' }}"></label>
+  <div class="form-actions">
+    <button type="submit">Save</button>
+    {% if item %}<a class="button quiet" href="{{ url_for('admin.authors') }}">Cancel</a>{% endif %}
+  </div>
+</form>
+</section>
+</div>
+{% endblock %}

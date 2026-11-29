@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Book Store{% endblock %} - Book Store</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=24">
+</head>
+{# ?preview=1: the page is shown as a small picture inside the SQL list of another page (an iframe).
+   Such a page has no SQL list of its own. #}
+{% set preview = 'preview' in request.args %}
+<body{% if preview %} class="preview"{% endif %}>
+{% from "_icons.html" import icon %}
+{# Marks the menu link of the page that is open now. #}
+{% macro nav_link(endpoint, text) %}
+  <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}class="current"{% endif %}>{{ text }}</a>
+{% endmacro %}
+<header>
+  {# What the shop menu and the search box need to know about the open page.
+     shop_cat:  the category that is open (book list) or the category of the open book; 0 = none
+     shop_sort: the sort of the book list when it is not the default one
+     in_admin:  a back-office page is open #}
+  {% set on_list = request.endpoint == 'shop.books' %}
+  {% set shop_cat = request.args.get('category', '')|int if on_list else (book.category_id if request.endpoint == 'shop.book_detail' and book is defined else 0) %}
+  {% set shop_sort = request.args.get('sort') if on_list and request.args.get('sort') in ['price_low', 'price_high', 'newest'] else None %}
+  {% set in_admin = request.endpoint and request.endpoint.startswith('admin.') %}
+  {% set is_admin = g.user and g.user.role == 'admin' %}
+
+  {# Row 1: logo, search, account #}
+  {# <a id="part-NAME" class="part-anchor"> and data-part="NAME": see PARTS in explain.py. #}
+  {% if g.user %}<a id="part-account" class="part-anchor"></a>{% endif %}
+  <nav class="main-nav">
+    <a class="brand logo" href="{{ url_for('shop.books') }}"><img src="{{ url_for('static', filename='logo.svg') }}" alt="" width="35" height="33"><span class="wordmark">Book Store</span></a>
+    {# required + pattern: the browser does not send an empty search or one of spaces only. #}
+    {# The search of the whole shop. Inside a category or a sort it keeps them (hidden boxes). #}
+    <form method="get" action="{{ url_for('shop.books') }}" class="search" role="search">
+      <input name="q" value="{{ request.args.get('q', '') if on_list else '' }}" placeholder="Search by title, author or ISBN" aria-label="Search books"
+             required pattern=".*\S.*" title="Type a title, an author or an ISBN">
+      {% if on_list and shop_cat %}<input type="hidden" name="category" value="{{ shop_cat }}">{% endif %}
+      {% if shop_sort %}<input type="hidden" name="sort" value="{{ shop_sort }}">{% endif %}
+      <button type="submit" aria-label="Search">{{ icon('search', 18) }}</button>
+    </form>
+    {% if g.user %}
+      <span class="right" data-part="account">
+        <span class="acct">{{ icon('person', 22) }}<span class="who">{{ g.user.username }}{% if g.user.username != g.user.role %} <span class="role {{ g.user.role }}">{{ g.user.role }}</span>{% endif %}</span></span>
+        {% if is_admin %}<a class="acct {% if in_admin %}current{% endif %}" href="{{ url_for('admin.overview') }}">{{ icon('store', 22) }}<span>Back office</span></a>{% endif %}
+        <a class="acct {% if request.endpoint == 'shop.my_orders' %}current{% endif %}" href="{{ url_for('shop.my_orders') }}">{{ icon('box', 22) }}<span>My orders</span></a>
+        <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="quiet small">Log out</button>
+        </form>
+      </span>
+    {% else %}
+      <span class="right">
+        <span class="acct">{{ icon('person', 22) }}<span><a href="{{ url_for('auth.login') }}">Log in</a> / <a href="{{ url_for('auth.register') }}">Register</a></span></span>
+      </span>
+    {% endif %}
+  </nav>
+
+  {# Row 2: the shop menu. "Database" (the page about the design) stands apart at the right end.
+     The categories come from the database (menu_categories, see app.py). #}
+  <a id="part-menu" class="part-anchor"></a>
+  <div class="menu-bar">
+    <nav class="menu">
+      <a href="{{ url_for('shop.books') }}" {% if on_list and not shop_cat and shop_sort != 'newest' %}class="current"{% endif %}>All books</a>
+      {% for c in menu_categories %}
+        <a href="{{ url_for('shop.books', category=c.category_id) }}" data-part="menu" {% if c.category_id == shop_cat %}class="current"{% endif %}>{{ c.name }}</a>
+      {% endfor %}
+      <a class="new {% if on_list and not shop_cat and shop_sort == 'newest' %}current{% endif %}" href="{{ url_for('shop.books', sort='newest') }}">New arrivals</a>
+      <a class="apart {% if request.endpoint == 'shop.database' %}current{% endif %}" href="{{ url_for('shop.database') }}">Database</a>
+    </nav>
+  </div>
+
+  {# Row 3, only for an admin on a back-office page: the menu of the back office. #}
+  {% if is_admin and in_admin %}
+  <div class="admin-bar">
+    <nav class="admin">
+      <span class="label">Back office</span>
+      {{ nav_link('admin.overview', 'Overview') }}
+      {{ nav_link('admin.books', 'Books') }}
+      {{ nav_link('admin.authors', 'Authors') }}
+      {{ nav_link('admin.publishers', 'Publishers') }}
+      {{ nav_link('admin.categories', 'Categories') }}
+      {{ nav_link('admin.orders', 'Orders') }}
+      {{ nav_link('admin.users', 'Users') }}
+      {{ nav_link('admin.reports', 'Reports') }}
+    </nav>
+  </div>
+  {% endif %}
+</header>
+<main>
+  {# Messages after an action ("Order placed."). They float at the top right as small notes;
+     a good-news note leaves by itself after about five seconds, an error after about nine (see .flash in style.css). #}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="toasts" role="status">
+    {% for category, message in messages %}
+    <p class="flash {{ category }}">{{ message }}</p>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+
+  {# Under each statement a closed box "Step by step": the statement cut into its
+     clauses (explain.py), one step per clause. Shown only when there are at least two clauses. #}
+  {% from "_steps.html" import stepper %}
+  {# One statement of the list: its text, the values of its %s placeholders, and the
+     step-by-step box. A statement with a single clause (BEGIN, COMMIT, ROLLBACK)
+     gets its one sentence right under it instead of a box. #}
+  {# with_parts: for the statements that built this page, say which part of the page each
+     one builds (PARTS in explain.py), with a link to that part and a small live picture of
+     the page (the same address with preview=1, opened at the part). #}
+  {% macro sql_item(statement, uid, with_parts) %}
+    <pre>{{ statement.sql|sql_color }}</pre>
+    {% set part = page_part(statement.part) if with_parts else none %}
+    {% set steps = sql_steps(statement.sql) %}
+    {# Under the statement: on the left what it builds and the values of its %s; on the right up to
+       three tools of one shape. "Picture" and "Step by step" open a panel below; they share one
+       name, so the browser closes one when the other is opened. #}
+    {% if part or statement['values'] or steps|length >= 2 %}
+    <div class="sql-tools">
+      <div class="sql-text">
+        {% if part %}
+          {% set preview_url = request.path ~ '?' ~ (dict(request.args.items(), preview=1)|urlencode) %}
+          <p class="sql-part"><span class="sql-part-label">Builds:</span> {{ part }}</p>
+        {% endif %}
+        {% if statement['values'] %}
+          <p class="sql-values"><span class="sql-values-label">%s values, in order:</span>
+            {% for value in statement['values'] %}<code>{{ value }}</code>{% endfor %}</p>
+        {% endif %}
+      </div>
+      {% if part %}
+      <a class="sql-part-link" href="#part-{{ statement.part }}">{{ icon('frame', 15) }}Show on the page</a>
+      <details class="sql-preview" name="tool-{{ uid }}"><summary>{{ icon('window', 15) }}Picture</summary>
+        <p class="sql-preview-caption">The page as it is now. <strong>Red:</strong> what this statement builds.</p>
+        <div class="sql-preview-frame"><iframe loading="lazy" tabindex="-1" title="The page, with the part built by this statement marked" src="{{ preview_url }}#part-{{ statement.part }}"></iframe></div>
+      </details>
+      {% endif %}
+      {% if steps|length >= 2 %}
+      <details class="steps" name="tool-{{ uid }}"><summary>{{ icon('steps', 15) }}Step by step</summary>{{ stepper(steps, uid) }}</details>
+      {% endif %}
+    </div>
+    {% endif %}
+    {% if steps|length == 1 %}
+      <p class="sql-note">{{ steps[0].note }}</p>
+    {% endif %}
+    {# Shown by the stylesheet while this statement's part is marked on the page. #}
+    {% if part %}<a class="sql-back" data-part="{{ statement.part }}" href="#sql-{{ statement.part }}">Back to this SQL statement</a>{% endif %}
+  {% endmacro %}
+  {# A numbered list of statements. The statements from BEGIN to COMMIT / ROLLBACK
+     get the class sql-tx, so the page can draw one line beside the whole transaction. #}
+  {% macro sql_list(statements, prefix, with_parts=false) %}
+    {% set tx = namespace(open=false) %}
+    <ol>
+    {% for statement in statements %}
+      {% set word = statement.sql %}
+      {% if word == 'BEGIN' %}{% set tx.open = true %}{% endif %}
+      <li {% if with_parts and page_part(statement.part) %}id="sql-{{ statement.part }}" {% endif %}class="{{ 'sql-tx' if tx.open }} {{ 'sql-begin' if word == 'BEGIN' }} {{ 'sql-commit' if word == 'COMMIT' }} {{ 'sql-rollback' if word == 'ROLLBACK' }}">{{ sql_item(statement, prefix ~ loop.index, with_parts) }}</li>
+      {% if word in ['COMMIT', 'ROLLBACK'] %}{% set tx.open = false %}{% endif %}
+    {% endfor %}
+    </ol>
+  {% endmacro %}
+  {# The SQL statements noted by db.remember(), with the values sent for their %s.
+     Closed by default; open right after a form was sent, to show what that action ran. #}
+  {% if (g.last_sql or g.sql_log) and not preview %}
+  <details class="sql" id="sql" {% if g.last_sql %}open{% endif %}>
+    <summary>
+      <span class="sql-title">SQL behind this page</span>
+      {% set sql_total = (g.last_sql|length) + (g.sql_log|length) %}
+      <span class="sql-count">{{ sql_total }} statement{{ '' if sql_total == 1 else 's' }}</span>
+    </summary>
+    <div class="sql-body">
+    {% if g.last_sql %}
+      <section class="sql-group last-action">
+        <h3>Your last action ran {{ g.last_sql|length }} statement{{ '' if g.last_sql|length == 1 else 's' }}</h3>
+        {{ sql_list(g.last_sql, 'action-') }}
+      </section>
+    {% endif %}
+    {% if g.sql_log %}
+      <section class="sql-group">
+        <h3>This page was built with {{ g.sql_log|length }} statement{{ '' if g.sql_log|length == 1 else 's' }}</h3>
+        {{ sql_list(g.sql_log, 'page-', with_parts=true) }}
+      </section>
+    {% endif %}
+    </div>
+  </details>
+  {% endif %}
+</main>
+
+{# Footer of the shop: four short lists of links that all lead to real pages. #}
+<footer>
+  <div class="wrap foot">
+    <div class="foot-brand">
+      <p class="logo"><img src="{{ url_for('static', filename='logo.svg') }}" alt="" width="30" height="28"><span class="wordmark">Book Store</span></p>
+      <p>Good books for curious readers, plainly sold.</p>
+    </div>
+    <div class="foot-wide">
+      <h2>Categories</h2>
+      <ul class="two-cols" data-part="menu">{% for c in menu_categories %}<li><a href="{{ url_for('shop.books', category=c.category_id) }}">{{ c.name }}</a></li>{% endfor %}</ul>
+    </div>
+    <div>
+      <h2>Shop</h2>
+      <ul>
+        <li><a href="{{ url_for('shop.books') }}">All books</a></li>
+        <li><a href="{{ url_for('shop.books', sort='newest') }}">New arrivals</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Account</h2>
+      <ul>
+        {% if g.user %}
+          <li><a href="{{ url_for('shop.my_orders') }}">My orders</a></li>
+          {% if g.user.role == 'admin' %}<li><a href="{{ url_for('admin.overview') }}">Back office</a></li>{% endif %}
+        {% else %}
+          <li><a href="{{ url_for('auth.login') }}">Log in</a></li>
+          <li><a href="{{ url_for('auth.register') }}">Register</a></li>
+        {% endif %}
+      </ul>
+    </div>
+    <div>
+      <h2>About</h2>
+      <ul><li><a href="{{ url_for('shop.database') }}">Database</a></li></ul>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

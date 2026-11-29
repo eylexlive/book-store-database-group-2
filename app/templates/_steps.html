@@ -1,0 +1,55 @@
+{# A step-by-step explainer without JavaScript.
+
+   Use:  {% from "_steps.html" import stepper %}
+         {{ stepper(steps, 'some-name') }}
+
+   uid    a name that is unique on the page (it becomes the name of the radio group)
+   steps  a list; each step is a dict with
+            title   short name of the step, e.g. "FROM"
+            note    one or two plain sentences
+          and, if wanted, ONE thing to look at:
+            parts   the whole statement cut into pieces, in order: [{text, on}, ...];
+                    the pieces with on = true are highlighted, the rest is grey
+            code    a piece of text shown as it is (for CREATE TABLE lines)
+            figure  path of a picture under static/, with  alt  as its description
+
+   How it works: in front of every step ("pane") stands a radio button of one group.
+   Only the pane right after the checked radio is shown (style.css: .step-radio:checked + .pane).
+   "Back", "Next" and the numbered dots are labels of those radios, so a click checks another one.
+   With the keyboard: Tab to the explainer, then the arrow keys. #}
+{% macro stepper(steps, uid) %}
+<div class="steps-box">
+  {% set total = steps|length %}
+  {% for s in steps %}
+  {% set n = loop.index %}
+  <input class="step-radio" type="radio" name="steps-{{ uid }}" id="steps-{{ uid }}-{{ n }}" {% if loop.first %}checked{% endif %}
+         aria-label="Step {{ n }} of {{ total }}: {{ s.title }}">
+  <div class="pane {% if not (s.parts or s.code or s.figure) %}text-only{% endif %}">
+    {# Left: what the step is about #}
+    {% if s.parts %}
+      <pre class="step-code">{% for p in s.parts %}<span class="{{ 'on' if p.on else 'off' }}">{{ p.text|sql_color }}</span>{% endfor %}</pre>
+    {% elif s.code %}
+      <pre class="step-code plain">{{ s.code|trim|sql_color }}</pre>
+    {% elif s.figure %}
+      <div class="step-figure"><img src="{{ url_for('static', filename=s.figure) }}" alt="{{ s.alt or '' }}"></div>
+    {% endif %}
+
+    {# Right: the explanation and the buttons #}
+    <div class="step-card">
+      <p class="step-count">Step {{ n }} of {{ total }}</p>
+      <p class="step-title">{{ s.title }}</p>
+      <p class="step-note">{{ s.note }}</p>
+      <div class="step-nav">
+        {% if loop.first %}<span class="step-btn off">Back</span>
+        {% else %}<label class="step-btn" for="steps-{{ uid }}-{{ n - 1 }}">Back</label>{% endif %}
+        {% if loop.last %}<label class="step-btn" for="steps-{{ uid }}-1">Start again</label>
+        {% else %}<label class="step-btn next" for="steps-{{ uid }}-{{ n + 1 }}">Next</label>{% endif %}
+        <span class="step-dots">
+          {% for d in steps %}<label for="steps-{{ uid }}-{{ loop.index }}" title="{{ d.title }}" {% if loop.index == n %}class="here"{% endif %}>{{ loop.index }}</label>{% endfor %}
+        </span>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endmacro %}

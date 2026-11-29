@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+{# Two halves: the bookshop photo with a short invitation on the left, the form on the right. #}
+<div class="auth">
+  <div class="auth-brand">
+    <p class="auth-line">Good books,<br>plainly sold.</p>
+    <p class="auth-note">Log in to order books, follow your orders and write reviews.</p>
+  </div>
+  <div class="auth-form">
+    <h1>Log in</h1>
+    <form method="post" class="form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Username <input name="username" required autofocus></label>
+      <label>Password <input name="password" type="password" required></label>
+      <button type="submit" class="wide">Log in</button>
+    </form>
+    <p class="auth-switch">No account yet? <a href="{{ url_for('auth.register') }}">Register</a></p>
+  </div>
+</div>
+{% endblock %}

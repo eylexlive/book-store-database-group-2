@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_cover.html" import cover %}
+{% from "_stock.html" import stock_status %}
+{% from "_money.html" import lira %}
+{% block title %}Manage books{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Back office</p>
+    <h1>Manage books <small class="count">{{ books|length }}</small></h1>
+  </div>
+  <a class="button" href="{{ url_for('admin.book_new') }}">Add book</a>
+</div>
+<div class="table-wrap" data-part="list">
+<a id="part-list" class="part-anchor"></a>
+<table class="compact">
+  <tr><th>ID</th><th>Book</th><th>Category</th><th>Publisher</th><th class="num">Price</th><th class="num">Stock</th><th>Status</th><th></th></tr>
+  {% for b in books %}
+  <tr>
+    <td class="id">{{ b.book_id }}</td>
+    <td>
+      <span class="with-thumb">
+        {{ cover(b.cover_image, b.title, '', b.category_id, 'thumb') }}
+        {# title, and under it the ISBN in small code letters #}
+        <span><strong class="book-name">{{ b.title }}</strong> <span class="sub code">ISBN {{ b.isbn }}</span></span>
+      </span>
+    </td>
+    <td class="nowrap">{{ b.category }}</td>
+    <td class="nowrap">{{ b.publisher }}</td>
+    <td class="num">{{ lira(b.price) }}</td>
+    <td class="num">{{ b.stock_quantity }}</td>
+    <td>{{ stock_status(b.stock_quantity, low_stock_limit) }}</td>
+    <td class="actions">
+      <a class="button quiet small" href="{{ url_for('admin.book_edit', book_id=b.book_id) }}">Edit</a>
+      <form method="post" action="{{ url_for('admin.book_delete', book_id=b.book_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="danger small">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

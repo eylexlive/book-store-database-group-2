@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 38" role="img" aria-label="Book Store">
+  <!-- Book Store mark: an open book seen from the front, with a bookmark hanging under the spine.
+       The name next to it is plain HTML text (class "wordmark" in style.css),
+       so no font is needed inside this file.
+       Colours: navy #132a5c and marigold #f5b01e, the same two as in style.css. -->
+  <g fill="#132a5c" stroke="#132a5c" stroke-width="1.6" stroke-linejoin="round">
+    <path d="M1.8 3.2L18.4 8.6v19.6L1.8 22.8z"/>                 <!-- left page block -->
+    <path d="M38.2 3.2L21.6 8.6v19.6l16.600-5.400z"/>             <!-- right page block -->
+  </g>
+  <path d="M16.800 30.400h6.400v6.800L20 34.600l-3.200 2.600z" fill="#f5b01e"/>   <!-- bookmark -->
+</svg>

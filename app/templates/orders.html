@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_money.html" import lira %}
+{% block title %}My orders{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Your account</p>
+    <h1>My orders <small class="count" data-part="orders">{{ orders|length }}</small></h1>
+  </div>
+</div>
+{# Two statements build this table: "orders" (one row per order) and "order-items" (the Items column).
+   The anchors stand outside the loop, so they are there even when there is no order yet. #}
+<a id="part-orders" class="part-anchor"></a>
+<a id="part-order-items" class="part-anchor"></a>
+<div class="table-wrap">
+<table>
+  <tr><th>#</th><th>Date</th><th>Items</th><th>Shipping address</th><th class="num">Total</th><th>Status</th><th></th></tr>
+  {% for o in orders %}
+  <tr>
+    <td class="id" data-part="orders">{{ o.order_id }}</td>
+    <td class="nowrap" data-part="orders">{{ o.order_date.strftime('%Y-%m-%d %H:%M') }}</td>
+    <td data-part="order-items">
+      {% for i in items if i.order_id == o.order_id %}
+        <span class="item">{{ i.quantity }} x <a href="{{ url_for('shop.book_detail', book_id=i.book_id) }}">{{ i.title }}</a> <span class="muted nowrap">({{ lira(i.unit_price) }} each)</span></span>
+      {% endfor %}
+    </td>
+    <td data-part="orders">{{ o.shipping_address }}</td>
+    <td class="num strong" data-part="orders">{{ lira(o.total_amount) }}</td>
+    <td data-part="orders"><span class="badge {{ o.status }}">{{ o.status }}</span></td>
+    <td class="actions" data-part="orders">
+      {% if o.status == 'pending' %}
+      <form method="post" action="{{ url_for('shop.cancel_order', order_id=o.order_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="danger small">Cancel</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="7" class="empty-row" data-part="orders">You have no orders yet. <a href="{{ url_for('shop.books') }}">Browse the books</a></td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}
