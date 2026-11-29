@@ -45,7 +45,7 @@ docker compose up
 
 Then open **http://localhost:8080**
 
-The same application is online at **https://bookstore.kahvenikaptin.com**
+The same application is online at **https://bookstore.kahvenikaptin.com** and, by the IP address of the server, at **http://35.202.102.170**
 
 ## Test users
 
