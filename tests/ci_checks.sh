@@ -37,6 +37,12 @@ csrf_from() {
     | grep -o 'name="csrf_token" value="[^"]*"' | head -n 1 | cut -d'"' -f4
 }
 
+# Read the hidden last_order_id of the order form on a book page.
+last_order_from() {
+  curl -s -b "$TMP/$1" -c "$TMP/$1" "$BASE_URL$2" \
+    | grep -o 'name="last_order_id" value="[^"]*"' | cut -d'"' -f4
+}
+
 # POST a form with the cookie jar; prints "<status> <redirect address>".
 post() {
   local jar="$1" path="$2"; shift 2
@@ -113,7 +119,9 @@ orders_before="$(count_orders)"; items_before="$(count_items)"; stock_before="$(
 
 # a) One copy more than the stock: the stock CHECK fails, so ROLLBACK.
 token="$(csrf_from customer "/books/$BOOK")"     # login made a new session: new token
+last="$(last_order_from customer "/books/$BOOK")" # the order form's number of the last order
 result="$(post customer "/books/$BOOK/order" --data-urlencode "csrf_token=$token" \
+          --data-urlencode "last_order_id=$last" \
           --data-urlencode "quantity=$((stock_before + 1))" \
           --data-urlencode "shipping_address=CI test address")"
 case "$result" in
@@ -124,8 +132,9 @@ expect "ROLLBACK: orders unchanged" "$orders_before" "$(count_orders)"
 expect "ROLLBACK: order_item unchanged" "$items_before" "$(count_items)"
 expect "ROLLBACK: stock unchanged" "$stock_before" "$(stock)"
 
-# b) A normal order of one copy: COMMIT.
+# b) A normal order of one copy: COMMIT. (The ROLLBACK saved no order, so the same form still works.)
 result="$(post customer "/books/$BOOK/order" --data-urlencode "csrf_token=$token" \
+          --data-urlencode "last_order_id=$last" \
           --data-urlencode "quantity=1" \
           --data-urlencode "shipping_address=CI test address")"
 case "$result" in
@@ -135,5 +144,11 @@ esac
 expect "COMMIT: one new orders row" "$((orders_before + 1))" "$(count_orders)"
 expect "COMMIT: one new order_item row" "$((items_before + 1))" "$(count_items)"
 expect "COMMIT: stock is one lower" "$((stock_before - 1))" "$(stock)"
+
+# c) The same form sent again (a double click): refused, still one order and one copy less.
+post customer "/books/$BOOK/order" --data-urlencode "csrf_token=$token" --data-urlencode "last_order_id=$last" \
+     --data-urlencode "quantity=1" --data-urlencode "shipping_address=CI test address" > /dev/null
+expect "same form sent twice: no second order" \
+       "$((orders_before + 1)) $((stock_before - 1))" "$(count_orders) $(stock)"
 
 echo "All checks passed."

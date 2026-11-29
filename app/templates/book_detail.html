@@ -10,7 +10,7 @@
 {% set author_names %}{% for a in authors %}{{ a.first_name }} {{ a.last_name }}{% if not loop.last %}, {% endif %}{% else %}Unknown author{% endfor %}{% endset %}
 
 {# <a id="part-NAME" class="part-anchor"> and data-part="NAME": the elements one SQL statement builds
-   (PARTS in explain.py): "book" (the book row), "book-authors", "reviews", "review-form", "related". #}
+   (PARTS in explain.py): "book" (the book row), "book-authors", "reviews", "review-form", "order-form", "related". #}
 <a id="part-book" class="part-anchor"></a>
 <p class="crumb" data-part="book">
   <a href="{{ url_for('shop.books') }}">Books</a> /
@@ -58,8 +58,11 @@
       {% elif book.stock_quantity == 0 %}
         <p>Out of stock.</p>
       {% else %}
-        <form method="post" action="{{ url_for('shop.place_order', book_id=book.book_id) }}" class="form order-form">
+        <a id="part-order-form" class="part-anchor"></a>
+        <form method="post" action="{{ url_for('shop.place_order', book_id=book.book_id) }}" class="form order-form" data-part="order-form">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          {# The number of your last order now; the same form cannot place a second order (shop.place_order). #}
+          <input type="hidden" name="last_order_id" value="{{ last_order_id }}">
           <label class="qty">Quantity <input name="quantity" type="number" min="1" value="1" required></label>
           <label>Shipping address <input name="shipping_address" maxlength="255" value="{{ g.user.address or '' }}" required></label>
           <button type="submit" class="wide">Place order</button>

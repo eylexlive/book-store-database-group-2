@@ -90,7 +90,7 @@ docker compose up          # tables and sample data are created again
 
 1. Search for a book or choose a category, then open a book.
 2. Place an order with quantity 1. The order appears under "My orders" and the stock of the book goes down.
-3. Open "SQL behind this page" at the bottom of the page. It shows `BEGIN`, the two `INSERT` statements, the `UPDATE` of the stock and `COMMIT`.
+3. Open "SQL behind this page" at the bottom of the page. It shows `BEGIN`, the `SELECT ... FOR UPDATE` that locks your account row and the check of your last order number (so a double click places only one order), the two `INSERT` statements, the `UPDATE` of the stock and `COMMIT`.
 4. Order the same book again, this time with a quantity larger than the stock shown. The `CHECK (stock_quantity >= 0)` rule of the `book` table refuses the stock update. The list now ends with `ROLLBACK`, and the order that was inserted a moment before is gone.
 5. Write a review for a book you ordered (for example *Çalıkuşu*), edit it, delete it. A book you did not order cannot be reviewed.
 6. Cancel a pending order under "My orders". The copies go back to stock.

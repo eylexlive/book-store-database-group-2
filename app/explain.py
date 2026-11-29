@@ -13,7 +13,7 @@ from markupsafe import Markup, escape
 # "LEFT JOIN" is found as one keyword and not as "JOIN" alone.
 # AND, OR and ON do not start a piece: they stay inside WHERE or JOIN.
 KEYWORDS = [
-    "INSERT INTO", "DELETE FROM", "LEFT JOIN", "GROUP BY", "ORDER BY",
+    "INSERT INTO", "DELETE FROM", "LEFT JOIN", "GROUP BY", "ORDER BY", "FOR UPDATE",
     "RETURNING", "ROLLBACK", "SELECT", "VALUES", "UPDATE", "HAVING", "COMMIT",
     "WHERE", "LIMIT", "BEGIN", "FROM", "JOIN", "SET",
 ]
@@ -34,6 +34,8 @@ NOTES = {
     "UPDATE": "Changes rows that already exist in this table.",
     "SET": "Says which columns get which new value.",
     "DELETE FROM": "Removes rows from this table (only the rows that the WHERE part chooses).",
+    "FOR UPDATE": "Locks the rows found until the transaction ends (COMMIT or ROLLBACK); another "
+                  "transaction that wants to lock the same row waits here until then.",
     "RETURNING": "Gives back columns of the row that was just inserted, changed or deleted, so the program can use them without another SELECT.",
     "BEGIN": "Starts a transaction: the statements after it are saved together, or not at all.",
     "COMMIT": "Ends the transaction and saves all of its changes at once.",
@@ -48,6 +50,8 @@ FUNCTIONS = {
     "COUNT(": "COUNT counts rows",
     "SUM(": "SUM adds the values up",
     "AVG(": "AVG gives the average value",
+    "MAX(": "MAX gives the largest value",
+    "COALESCE(": "COALESCE gives its first value that is not NULL (MAX of no rows is NULL)",
 }
 SUBQUERY = "It holds a subquery in brackets: the subquery runs first and gives its result to the outer query."
 PLACEHOLDER = ("Each %s stands for a value (for example one typed in a form) that is sent separately "
@@ -227,6 +231,7 @@ PARTS = {
     "book-authors": "the author names: the Author line under the title and the Author row of the details.",
     "reviews": "the reviews with their rating summary, the stars and count under the title, and the number on the Reviews tab.",
     "review-form": "the card right of the reviews: the review form for a reader who ordered this book, a short note for anybody else.",
+    "order-form": "the order form: its hidden field holds the number of your last order, so the same form cannot place a second order.",
     "related": "the cards under \"More in ...\": other books of the same category.",
     "related-ratings": "the stars and review counts on the cards under \"More in ...\".",
     # my orders
@@ -272,7 +277,7 @@ COLOR_WORDS = set("""SELECT FROM WHERE JOIN LEFT RIGHT INNER OUTER ON AS AND OR 
 GROUP ORDER BY HAVING LIMIT OFFSET DISTINCT ASC DESC INSERT INTO VALUES UPDATE SET DELETE RETURNING
 BEGIN COMMIT ROLLBACK CREATE TABLE PRIMARY KEY FOREIGN REFERENCES UNIQUE CHECK DEFAULT CASCADE RESTRICT
 GENERATED ALWAYS IDENTITY INTEGER VARCHAR NUMERIC TEXT TIMESTAMP DATE CURRENT_TIMESTAMP EXISTS UNION ALL
-CASE WHEN THEN ELSE END TRUE FALSE""".split())
+CASE WHEN THEN ELSE END TRUE FALSE FOR""".split())
 COLOR_FUNCTIONS = set("COUNT SUM AVG MIN MAX ROUND STRING_AGG COALESCE".split())
 COLOR_PIECE = re.compile(r"(--[^\n]*)|('(?:[^']|'')*')|(%s)|(\b\d+(?:\.\d+)?\b)|(\b[A-Z_]+\b)")
 

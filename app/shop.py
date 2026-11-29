@@ -189,9 +189,14 @@ def book_detail(book_id):
                 my_review = r
     # The review form is shown only to a user who ordered this book.
     can_review = g.user is not None and has_ordered(g.user["user_id"], book_id, part="review-form")
+    # The order form carries, in a hidden field, the number of this user's last order
+    # (0 = no order yet). place_order uses it to refuse the same form sent twice.
+    last_order_id = None
+    if g.user and book["stock_quantity"] > 0:
+        last_order_id = last_order_of(g.user["user_id"], part="order-form")
     return render_template("book_detail.html", book=book, authors=authors,
                            reviews=reviews, my_review=my_review, related=related,
-                           can_review=can_review)
+                           can_review=can_review, last_order_id=last_order_id)
 
 
 # --------------------------------------------------------------------- database
@@ -266,10 +271,22 @@ def delete_review(review_id):
 
 # ----------------------------------------------------------------------- orders
 
+def last_order_of(user_id, part=None):
+    """The number (order_id) of this user's newest order, or 0 when there is none."""
+    row = query_one(
+        "SELECT COALESCE(MAX(order_id), 0) AS last_order_id FROM orders WHERE user_id = %s",
+        (user_id,),
+        part=part,
+    )
+    return row["last_order_id"]
+
+
 @bp.route("/books/<int:book_id>/order", methods=["POST"])
 @login_required
 def place_order(book_id):
     """Buy one book title: creates the order and its order item."""
+    # The user's last order number when the book page was shown (hidden field of the form).
+    form_last_order = request.form.get("last_order_id", type=int)
     quantity = request.form.get("quantity", type=int)
     address = request.form.get("shipping_address", "").strip()
     if quantity is None or quantity < 1 or not address:
@@ -282,38 +299,54 @@ def place_order(book_id):
 
     # One transaction: the order, its order item and the stock update are saved
     # together, or (if one of them fails) none of them is saved.
+    already_sent = False
     try:
         with transaction():
-            order = execute(
-                """
-                INSERT INTO orders (user_id, shipping_address, total_amount)
-                VALUES (%s, %s, %s)
-                RETURNING order_id
-                """,
-                (g.user["user_id"], address, book["price"] * quantity),
-            ).fetchone()
-            execute(
-                """
-                INSERT INTO order_item (order_id, book_id, quantity, unit_price)
-                VALUES (%s, %s, %s, %s)
-                """,
-                (order["order_id"], book_id, quantity, book["price"]),
-            )
-            # The book table has CHECK (stock_quantity >= 0). When there are not
-            # enough copies the database refuses this UPDATE with an error; the
-            # transaction then ends with ROLLBACK, which also removes the order
-            # and the order item inserted just above.
-            execute(
-                """
-                UPDATE book
-                SET stock_quantity = stock_quantity - %s
-                WHERE book_id = %s
-                """,
-                (quantity, book_id),
-            )
+            # Double click: the browser sends the same form twice, the second time often
+            # before the first answer is back, so both requests run at the same moment.
+            # FOR UPDATE locks this user's own row until the end of the transaction, so a
+            # second order of the same user waits here until the first one is finished.
+            execute("SELECT user_id FROM user_account WHERE user_id = %s FOR UPDATE",
+                    (g.user["user_id"],))
+            # If an order was saved after the form was shown, the user's last order number
+            # is no longer the one in the form: this form was already sent.
+            if last_order_of(g.user["user_id"]) != form_last_order:
+                already_sent = True      # nothing is saved; COMMIT only ends the transaction
+            else:
+                order = execute(
+                    """
+                    INSERT INTO orders (user_id, shipping_address, total_amount)
+                    VALUES (%s, %s, %s)
+                    RETURNING order_id
+                    """,
+                    (g.user["user_id"], address, book["price"] * quantity),
+                ).fetchone()
+                execute(
+                    """
+                    INSERT INTO order_item (order_id, book_id, quantity, unit_price)
+                    VALUES (%s, %s, %s, %s)
+                    """,
+                    (order["order_id"], book_id, quantity, book["price"]),
+                )
+                # The book table has CHECK (stock_quantity >= 0). When there are not
+                # enough copies the database refuses this UPDATE with an error; the
+                # transaction then ends with ROLLBACK, which also removes the order
+                # and the order item inserted just above.
+                execute(
+                    """
+                    UPDATE book
+                    SET stock_quantity = stock_quantity - %s
+                    WHERE book_id = %s
+                    """,
+                    (quantity, book_id),
+                )
     except psycopg.errors.CheckViolation:
         flash("Order rejected: not enough copies in stock.", "error")
         return redirect(url_for("shop.book_detail", book_id=book_id))
+    if already_sent:
+        flash("This order form was already sent, so no second order was placed. "
+              "To order again, open the book page again.", "error")
+        return redirect(url_for("shop.my_orders"))
     flash("Order placed. Thank you!", "ok")
     return redirect(url_for("shop.my_orders"))
 
