@@ -86,10 +86,10 @@ def architecture():
 
 def deployment():
     c = Canvas(1080, 330)
-    c.group(520, 150, 545, 150, "Linux server (Ubuntu 24.04) with a public IP address", label_at_bottom=True)
+    c.group(520, 150, 545, 150, "Linux server on Google Cloud (Ubuntu 24.04), public IP 35.202.102.170", label_at_bottom=True)
     c.box(20, 60, 220, 110, "Visitor's browser", ["https://bookstore.", "kahvenikaptin.com"], mono_from=0)
     c.box(310, 60, 170, 110, "Cloudflare", ["DNS record (A) and", "HTTPS proxy"])
-    c.box(540, 165, 210, 100, "nginx (reverse proxy)", ["listens on 443, forwards", "to 127.0.0.1:8090"])
+    c.box(540, 165, 210, 100, "nginx (reverse proxy)", ["listens on 80 and 443,", "forwards to 127.0.0.1:8090"])
     c.box(790, 165, 120, 100, "web", ["Flask app", "port 8090"])
     c.box(945, 165, 110, 100, "db", ["PostgreSQL", "(not public)"])
     c.arrow(240, 115, 310, 115)
@@ -99,7 +99,7 @@ def deployment():
     c.arrow(645, 115, 645, 165)
     c.arrow(750, 215, 790, 215)
     c.arrow(910, 215, 945, 215)
-    c.text(20, 315, "Only nginx is reachable from outside, and only through the domain. The two containers "
+    c.text(20, 315, "Only nginx is reachable from outside: by the domain (HTTPS) or by the IP address (HTTP). The two containers "
                     "are the same ones that docker compose up starts on any computer.", 14, fill=MUTED)
     return c
 
