@@ -187,6 +187,9 @@ docs/
   diagrams/           ER diagram, relational schema, architecture and deployment diagrams (SVG and PNG)
   diagrams/src/       the Python scripts that draw the diagrams
 requirements.txt      Python packages: Flask, psycopg, gunicorn
+deploy/
+  README.md           how the live site was deployed, step by step
+  nginx-bookstore.conf  the nginx file used on the server
 Dockerfile            image of the web application
 docker-compose.yml    starts db and web
 .env.example          the optional settings below
@@ -215,6 +218,8 @@ Docker Compose starts the same two containers as on any other computer. nginx
 on the server works as a reverse proxy in front of the `web` container. The
 domain is connected to the server through Cloudflare, and the site is served
 over HTTPS.
+
+The steps and the nginx file are in [`deploy/`](deploy/README.md).
 
 ## Group and course
 
