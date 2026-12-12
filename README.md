@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="#run-it">Run it</a> · <a href="#test-users">Test users</a> · <a href="#start-stop-reset">Start, stop, reset</a> · <a href="#what-to-try">What to try</a> · <a href="#the-database">The database</a> · <a href="#project-structure">Project structure</a> · <a href="#configuration">Configuration</a> · <a href="#deployment">Deployment</a>
+  <a href="#run-it">Run it</a> · <a href="#test-users">Test users</a> · <a href="#start-stop-reset">Start, stop, reset</a> · <a href="#what-to-try">What to try</a> · <a href="#the-database">The database</a> · <a href="#project-structure">Project structure</a> · <a href="#configuration">Configuration</a> · <a href="#how-it-works">How it works</a> · <a href="#deployment">Deployment</a>
 </p>
 
 An online book store. Customers register, browse books, place orders and review
@@ -186,6 +186,7 @@ docs/
   query-results.md    real psql output: the three queries, row counts, table descriptions
   diagrams/           ER diagram, relational schema, architecture and deployment diagrams (SVG and PNG)
   diagrams/src/       the Python scripts that draw the diagrams
+  walkthrough/        one page: how an order works, deployment, domain
 requirements.txt      Python packages: Flask, psycopg, gunicorn
 deploy/
   README.md           how the live site was deployed, step by step
@@ -210,6 +211,12 @@ The default password and secret key are public in this repository. They are
 meant for running the project on your own computer. On a server both must be
 replaced with long random values. The database port is not published to the
 host; only the `web` container reaches it.
+
+## How it works
+
+[`docs/walkthrough/`](docs/walkthrough/README.md) shows on one page what happens
+when a customer places an order, how the site was deployed and how the domain
+was connected.
 
 ## Deployment
 
